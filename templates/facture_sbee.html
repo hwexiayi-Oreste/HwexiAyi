@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Facture SBEE estimée</title>
+
+<style>
+body{
+background:#000;
+color:#eee;
+font-family:Arial, Helvetica, sans-serif;
+padding:30px;
+}
+
+h1{
+color:#f1c40f;
+text-align:center;
+margin-bottom:8px;
+}
+
+.subtitle{
+text-align:center;
+color:#aaa;
+font-size:14px;
+margin-bottom:30px;
+}
+
+.box{
+background:#0d0d0d;
+border-radius:12px;
+padding:20px;
+margin-bottom:25px;
+}
+
+.label{
+color:#999;
+font-size:13px;
+}
+
+.value{
+font-size:20px;
+color:#2ecc71;
+font-weight:bold;
+}
+
+.row{
+display:flex;
+justify-content:space-between;
+margin:12px 0;
+border-bottom:1px solid #1f1f1f;
+padding-bottom:8px;
+}
+
+.total{
+text-align:center;
+margin-top:30px;
+font-size:26px;
+color:#f1c40f;
+}
+
+.warning{
+margin-top:30px;
+background:#111;
+border-left:5px solid #f1c40f;
+padding:15px;
+border-radius:8px;
+font-size:14px;
+color:#ccc;
+}
+
+.actions{
+margin-top:40px;
+display:flex;
+flex-wrap:wrap;
+gap:15px;
+justify-content:center;
+}
+
+.btn{
+padding:14px 20px;
+border-radius:8px;
+text-decoration:none;
+font-weight:bold;
+text-align:center;
+min-width:220px;
+}
+
+.btn-green{
+background:#2ecc71;
+color:#000;
+}
+
+.btn-yellow{
+background:#f1c40f;
+color:#000;
+}
+
+.btn-outline{
+border:2px solid #2ecc71;
+color:#2ecc71;
+}
+
+/* Style pour les frais D, E, F */
+.frais-def {
+  background:#1a1a1a;
+  border-left:3px solid #3498db;
+  padding:10px 15px;
+  margin:8px 0;
+  border-radius:6px;
+}
+
+.frais-label {
+  color:#3498db;
+  font-size:12px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Facture SBEE estimée</h1>
+<p class="subtitle">
+Basée sur votre consommation mensuelle confirmée
+</p>
+
+<div class="box">
+<div class="row">
+  <span class="label">Consommation mensuelle</span>
+  <span class="value">{{ Q | default(0) }} kWh</span>
+</div>
+
+<div class="row">
+  <span class="label">Type d'abonnement</span>
+  <span class="value">
+    {% if type_client == "BT1" %}
+      Domestique (BT1)
+    {% elif type_client == "BT2" %}
+      Professionnel (BT2)
+    {% else %}
+      Non défini
+    {% endif %}
+  </span>
+</div>
+</div>
+
+<div class="box">
+<div class="row">
+  <span class="label">Coût de l'énergie</span>
+  <span>{{ facture.energie | default(0) }} FCFA</span>
+</div>
+
+<!-- D - Prix fixe assujetti à la TVA -->
+{% if facture.d > 0 %}
+<div class="frais-def">
+  <div class="row" style="border:none; margin:0; padding:0;">
+    <span class="frais-label">D - Prix fixe (assujetti TVA 18%)</span>
+    <span>{{ facture.d | default(0) }} FCFA</span>
+  </div>
+</div>
+{% endif %}
+
+<!-- E - Taxe sur électricité non assujetti à la TVA -->
+{% if facture.e > 0 %}
+<div class="frais-def">
+  <div class="row" style="border:none; margin:0; padding:0;">
+    <span class="frais-label">E - Taxe sur électricité (non assujetti TVA)</span>
+    <span>{{ facture.e | default(0) }} FCFA</span>
+  </div>
+</div>
+{% endif %}
+
+<!-- F - Fond d'électricité rurale non assujetti à la TVA -->
+{% if facture.f > 0 %}
+<div class="frais-def">
+  <div class="row" style="border:none; margin:0; padding:0;">
+    <span class="frais-label">F - Fond électricité rurale (non assujetti TVA)</span>
+    <span>{{ facture.f | default(0) }} FCFA</span>
+  </div>
+</div>
+{% endif %}
+
+<div class="row">
+  <span class="label">TVA totale (18%)</span>
+  <span>{{ facture.tva | default(0) }} FCFA</span>
+</div>
+</div>
+
+<div class="total">
+Net à payer estimé : <br>
+{{ facture.net | default(0) }} FCFA
+</div>
+
+<div class="warning">
+⚠️ <strong>Information importante :</strong><br>
+Cette facture est une <strong>estimation</strong> basée sur :
+<ul>
+  <li>les tarifs officiels SBEE</li>
+  <li>une consommation mensuelle confirmée</li>
+  <li>D = {{ facture.d | default(0) }}, E = {{ facture.e | default(0) }}, F = {{ facture.f | default(0) }} FCFA</li>
+</ul>
+Le montant réel peut varier selon le relevé officiel SBEE.
+</div>
+
+<div class="actions">
+<a href="/appareils" class="btn btn-outline">
+  🔄 Modifier les appareils
+</a>
+
+<a href="/optimisation" class="btn btn-green">
+  ⚡ Optimiser ma consommation
+</a>
+
+<a href="/solaire" class="btn btn-yellow">
+  ☀️ Dimensionner une solution solaire
+</a>
+</div>
+
+</body>
+</html>

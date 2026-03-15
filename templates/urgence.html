@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Urgence - HwexiAyi</title>
+
+<style>
+body{
+  margin:0;
+  background:#000;
+  color:#fff;
+  font-family:Arial, Helvetica, sans-serif;
+}
+
+header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:15px 30px;
+  background:#0d0d0d;
+}
+
+.logo{
+  font-size:22px;
+  font-weight:bold;
+  color:#f9c400;
+}
+.logo span{ color:#fff; }
+
+.slogan{
+  color:#2ecc71;
+  font-size:13px;
+  margin-left:10px;
+}
+
+nav a{
+  color:#fff;
+  text-decoration:none;
+  margin-left:20px;
+  font-weight:bold;
+}
+
+.urgence{
+  background:red;
+  padding:8px 14px;
+  border-radius:6px;
+}
+
+main{
+  max-width:600px;
+  margin:40px auto;
+  padding:20px;
+}
+
+h1{
+  color:#e74c3c;
+  text-align:center;
+  margin-bottom:30px;
+}
+
+.form-group{
+  margin-bottom:20px;
+}
+
+.form-group label{
+  display:block;
+  margin-bottom:8px;
+  color:#ccc;
+  font-weight:bold;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea{
+  width:100%;
+  padding:12px;
+  border:none;
+  border-radius:6px;
+  background:#333;
+  color:#fff;
+  font-size:14px;
+  box-sizing:border-box;
+}
+
+.form-group textarea{
+  min-height:100px;
+  resize:vertical;
+}
+
+.btn-submit{
+  width:100%;
+  padding:15px;
+  border:none;
+  border-radius:6px;
+  background:#e74c3c;
+  color:#fff;
+  font-size:16px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+footer{
+  margin-top:60px;
+  padding:25px 10px;
+  text-align:center;
+  background:#0d0d0d;
+  color:#ccc;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div>
+      <span class="logo">⚡ Hwexi<span>Ayi</span></span>
+      <span class="slogan">Quand l'énergie devient claire</span>
+  </div>
+  <nav>
+      <a href="/">Accueil</a>
+      <a href="/diagnostic">Diagnostic</a>
+      <a href="/type">Calculer</a>
+      <a href="/urgence" class="urgence">Urgence</a>
+  </nav>
+</header>
+
+<main>
+  <h1>🚨 Demande d'intervention urgente</h1>
+
+  <form method="POST" action="/urgence">
+    <div class="form-group">
+      <label>Type de problème</label>
+      <select name="type_probleme" required>
+        <option value="">-- Sélectionnez --</option>
+        <option value="panne_generale">Panne générale</option>
+        <option value="coupure_partielle">Coupure partielle</option>
+        <option value="dpn_off">Disjoncteur DPN qui saute</option>
+        <option value="court_circuit">Court-circuit</option>
+        <option value="surchauffe">Surchauffe / odeur</option>
+        <option value="autre">Autre</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Description</label>
+      <textarea name="description" placeholder="Décrivez le problème..."></textarea>
+    </div>
+
+    <div class="form-group">
+      <label>Adresse complète</label>
+      <input type="text" name="adresse" required>
+    </div>
+
+    <div class="form-group">
+      <label>Téléphone</label>
+      <input type="tel" name="telephone" required>
+    </div>
+
+    <button type="submit" class="btn-submit">
+      📞 Appeler un technicien maintenant
+    </button>
+  </form>
+</main>
+
+<footer>
+  © 2026 HwexiAyi – Intervention rapide 24/7
+</footer>
+
+</body>
+</html>

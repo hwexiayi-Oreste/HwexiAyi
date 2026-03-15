@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Calculateur - HwexiAyi</title>
+
+    <style>
+        body {
+            background: black;
+            color: white;
+            font-family: Arial, sans-serif;
+            padding: 40px;
+        }
+
+        h1 {
+            color: #f9c400;
+        }
+
+        form {
+            max-width: 400px;
+            margin: auto;
+            background: #121212;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.8);
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            border-radius: 6px;
+            border: none;
+        }
+
+        button {
+            margin-top: 20px;
+            width: 100%;
+            padding: 14px;
+            font-weight: bold;
+            background: #f9c400;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .result {
+            margin-top: 25px;
+            text-align: center;
+            font-size: 18px;
+            color: #00e676;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Calculer ma consommation</h1>
+
+    <form method="POST">
+        <label>Puissance de l'appareil (Watts)</label>
+        <input type="number" step="any" name="puissance" required>
+
+        <label>Nombre d'heures par jour</label>
+        <input type="number" step="any" name="heures" required>
+
+        <label>Nombre d'appareils</label>
+        <input type="number" name="nombre" required>
+
+        <button type="submit">Calculer</button>
+
+        {% if consommation %}
+        <div class="result">
+            Consommation mensuelle estimée :<br>
+            <strong>{{ consommation }} kWh / mois</strong>
+        </div>
+        {% endif %}
+    </form>
+
+</body>
+</html>

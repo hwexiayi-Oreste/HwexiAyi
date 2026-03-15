@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Optimisation de la consommation</title>
+
+<style>
+body{
+  background:#000;
+  color:#eee;
+  font-family:Arial, Helvetica, sans-serif;
+  padding:30px;
+}
+
+h1{
+  color:#f1c40f;
+  text-align:center;
+  margin-bottom:10px;
+}
+
+.subtitle{
+  text-align:center;
+  color:#aaa;
+  font-size:14px;
+  margin-bottom:35px;
+}
+
+.box{
+  background:#0d0d0d;
+  border-radius:12px;
+  padding:22px;
+  margin-bottom:25px;
+}
+
+.box h2{
+  color:#2ecc71;
+  margin-bottom:15px;
+  font-size:18px;
+}
+
+.alert{
+  background:#111;
+  border-left:5px solid #f1c40f;
+  padding:15px;
+  border-radius:8px;
+  margin-bottom:25px;
+  font-size:14px;
+  color:#ccc;
+}
+
+ul{
+  margin-left:18px;
+}
+
+li{
+  margin-bottom:10px;
+}
+
+.actions{
+  margin-top:35px;
+  display:flex;
+  flex-wrap:wrap;
+  gap:15px;
+  justify-content:center;
+}
+
+.btn{
+  padding:14px 22px;
+  border-radius:8px;
+  text-decoration:none;
+  font-weight:bold;
+  text-align:center;
+  min-width:230px;
+}
+
+.btn-green{
+  background:#2ecc71;
+  color:#000;
+}
+
+.btn-yellow{
+  background:#f1c40f;
+  color:#000;
+}
+
+.btn-outline{
+  border:2px solid #2ecc71;
+  color:#2ecc71;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Optimiser ma consommation</h1>
+<p class="subtitle">
+Analyse pédagogique basée sur votre consommation mensuelle
+</p>
+
+<div class="box">
+<h2>📊 Situation actuelle</h2>
+
+<p>
+Votre consommation estimée est de :
+<strong style="color:#f1c40f;">{{ Q }} kWh / mois</strong>
+</p>
+
+{% if Q > 250 %}
+<div class="alert">
+⚠️ <strong>Consommation élevée :</strong><br>
+Vous êtes dans une tranche coûteuse de la SBEE.
+Chaque kWh supplémentaire augmente fortement votre facture.
+</div>
+
+{% elif Q > 20 %}
+<div class="alert">
+ℹ️ <strong>Consommation moyenne :</strong><br>
+Une réduction de 10 à 20 % peut vous permettre de rester
+dans une tranche plus avantageuse.
+</div>
+
+{% else %}
+<div class="alert">
+✅ <strong>Bonne performance :</strong><br>
+Votre consommation est faible et bien maîtrisée.
+Continuez avec de bonnes habitudes.
+</div>
+{% endif %}
+</div>
+
+<div class="box">
+<h2>⚡ Actions recommandées</h2>
+
+<ul>
+  <li>🔌 Éliminer les appareils laissés en veille inutilement</li>
+  <li>💡 Utiliser des ampoules LED basse consommation</li>
+  <li>⏱️ Réduire le temps d'utilisation des appareils énergivores</li>
+  <li>🔄 Éviter l'utilisation simultanée de gros équipements</li>
+  <li>📋 Vérifier si certains appareils consomment anormalement</li>
+</ul>
+</div>
+
+<div class="box">
+<h2>🧠 Conseil HwexiAyi</h2>
+
+<p>
+La réduction de la consommation commence par la
+<strong>connaissance réelle</strong> de vos usages.
+Une petite correction quotidienne peut réduire fortement
+votre facture mensuelle.
+</p>
+</div>
+
+<div class="actions">
+<a href="/appareils" class="btn btn-outline">
+🔄 Modifier mes appareils
+</a>
+
+<a href="/solaire" class="btn btn-yellow">
+☀️ Dimensionner une solution solaire
+</a>
+
+<a href="/resultat" class="btn btn-green">
+⬅️ Retour aux résultats
+</a>
+</div>
+
+</body>
+</html>

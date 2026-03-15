@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Admin Login - HwexiAyi</title>
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #000;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    overflow: hidden;
+}
+
+/* Formes 3D en arrière-plan */
+.bg-3d {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+}
+
+.shape {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(100px);
+    opacity: 0.3;
+    animation: float 15s infinite ease-in-out;
+}
+
+.shape-1 {
+    width: 500px;
+    height: 500px;
+    background: #f1c40f;
+    top: -200px;
+    right: -100px;
+}
+
+.shape-2 {
+    width: 400px;
+    height: 400px;
+    background: #2ecc71;
+    bottom: -150px;
+    left: -100px;
+    animation-delay: 5s;
+}
+
+@keyframes float {
+    0%, 100% { transform: translate(0, 0); }
+    50% { transform: translate(30px, -30px); }
+}
+
+/* Carte de login */
+.login-card {
+    background: rgba(13, 13, 13, 0.95);
+    backdrop-filter: blur(20px);
+    padding: 50px;
+    border-radius: 20px;
+    border: 1px solid rgba(241, 196, 15, 0.2);
+    width: 100%;
+    max-width: 400px;
+    box-shadow: 0 20px 60px rgba(241, 196, 15, 0.1);
+}
+
+.logo {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.logo h1 {
+    color: #f1c40f;
+    font-size: 28px;
+    margin-bottom: 5px;
+}
+
+.logo h1 span {
+    color: #2ecc71;
+}
+
+.logo p {
+    color: #888;
+    font-size: 14px;
+}
+
+/* Formulaire */
+.form-group {
+    margin-bottom: 25px;
+}
+
+.form-group label {
+    display: block;
+    color: #aaa;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 15px;
+    background: rgba(0, 0, 0, 0.5);
+    border: 1px solid rgba(241, 196, 15, 0.3);
+    border-radius: 10px;
+    color: #fff;
+    font-size: 16px;
+    transition: all 0.3s ease;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: #2ecc71;
+    box-shadow: 0 0 20px rgba(46, 204, 113, 0.2);
+}
+
+/* Conteneur mot de passe avec œil */
+.password-container {
+    position: relative;
+}
+
+.password-container input {
+    padding-right: 50px;
+}
+
+.eye-icon {
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    font-size: 20px;
+    color: #888;
+    transition: all 0.3s ease;
+    user-select: none;
+}
+
+.eye-icon:hover {
+    color: #f1c40f;
+}
+
+/* Bouton */
+.btn-login {
+    width: 100%;
+    padding: 15px;
+    background: linear-gradient(135deg, #f1c40f, #f39c12);
+    color: #000;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-top: 10px;
+}
+
+.btn-login:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(241, 196, 15, 0.3);
+}
+
+/* Erreur */
+.error {
+    background: rgba(231, 76, 60, 0.1);
+    border: 1px solid rgba(231, 76, 60, 0.3);
+    color: #e74c3c;
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    text-align: center;
+    font-size: 14px;
+}
+
+/* Retour site */
+.back-link {
+    text-align: center;
+    margin-top: 25px;
+}
+
+.back-link a {
+    color: #888;
+    text-decoration: none;
+    font-size: 14px;
+    transition: color 0.3s ease;
+}
+
+.back-link a:hover {
+    color: #f1c40f;
+}
+</style>
+</head>
+<body>
+
+<div class="bg-3d">
+    <div class="shape shape-1"></div>
+    <div class="shape shape-2"></div>
+</div>
+
+<div class="login-card">
+    <div class="logo">
+        <h1>⚡ Hwexi<span>Ayi</span></h1>
+        <p>Accès Administrateur</p>
+    </div>
+
+    {% if error %}
+    <div class="error">{{ error }}</div>
+    {% endif %}
+
+    <form action="/admin/login" method="POST">
+        <div class="form-group">
+            <label>ID Admin</label>
+            <input type="text" name="admin_id" placeholder="Entrez votre ID" required>
+        </div>
+        
+        <div class="form-group">
+            <label>Mot de passe</label>
+            <div class="password-container">
+                <input type="password" name="password" id="password" placeholder="Entrez votre mot de passe" required>
+                <span class="eye-icon" id="togglePassword" onclick="togglePassword()">👁️</span>
+            </div>
+        </div>
+        
+        <button type="submit" class="btn-login">Se connecter</button>
+    </form>
+
+    <div class="back-link">
+        <a href="/">← Retour au site</a>
+    </div>
+</div>
+
+<!-- JavaScript pour l'œil -->
+<script>
+function togglePassword() {
+    const passwordInput = document.getElementById('password');
+    const eyeIcon = document.getElementById('togglePassword');
+    
+    if (passwordInput.type === 'password') {
+        passwordInput.type = 'text';
+        eyeIcon.textContent = '🙈';  // œil barré quand visible
+    } else {
+        passwordInput.type = 'password';
+        eyeIcon.textContent = '👁️';  // œil normal quand caché
+    }
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HwexiAyi — Diagnostic Électrique</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --noir:#0d0d0d; --noir2:#1a1a1a; --noir3:#252525;
+  --jaune:#f5c518; --vert:#2ecc71; --rouge:#e74c3c;
+  --orange:#f39c12; --bleu:#3498db; --blanc:#f0f0f0; --gris:#888;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--noir);color:var(--blanc);font-family:'Inter',sans-serif;min-height:100vh;}
+
+nav{background:#111;border-bottom:1px solid #222;padding:14px 28px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+.nav-logo{display:flex;align-items:center;gap:8px;}
+.nav-logo .bolt{color:var(--jaune);font-size:20px;}
+.nav-logo .name{font-family:'Poppins',sans-serif;font-weight:800;font-size:18px;}
+.nav-logo .name em{color:var(--jaune);font-style:normal;}
+.nav-logo .tag{color:var(--vert);font-size:11px;margin-left:4px;}
+.nav-links{display:flex;gap:20px;align-items:center;font-size:13px;}
+.nav-links a{color:var(--blanc);text-decoration:none;opacity:.7;transition:.2s;}
+.nav-links a:hover{opacity:1;}
+.nav-urgence{background:var(--rouge);color:#fff;padding:7px 16px;border-radius:6px;font-weight:600;font-size:13px;border:none;cursor:pointer;text-decoration:none;}
+
+.page{display:none;min-height:calc(100vh - 55px);}
+.page.active{display:block;}
+
+/* LISTE */
+#page-liste{padding:50px 24px;max-width:720px;margin:0 auto;}
+.page-title{font-family:'Poppins',sans-serif;font-size:26px;font-weight:800;text-align:center;margin-bottom:8px;}
+.page-subtitle{text-align:center;color:var(--gris);font-size:13px;margin-bottom:40px;}
+.problems-list{display:flex;flex-direction:column;gap:14px;}
+.prob-card{background:var(--noir2);border:1px solid #2a2a2a;border-radius:12px;padding:18px 22px;cursor:pointer;display:flex;align-items:center;gap:16px;transition:all .2s;position:relative;overflow:hidden;}
+.prob-card::after{content:'›';position:absolute;right:20px;font-size:22px;color:var(--gris);transition:.2s;}
+.prob-card:hover{border-color:#3a3a3a;background:#1f1f1f;transform:translateX(4px);}
+.prob-card:hover::after{color:var(--jaune);}
+.prob-icon{width:48px;height:48px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.ic-j{background:rgba(245,197,24,.12);} .ic-v{background:rgba(46,204,113,.12);}
+.ic-r{background:rgba(231,76,60,.12);} .ic-b{background:rgba(52,152,219,.12);}
+.ic-o{background:rgba(243,156,18,.12);}
+.prob-info{flex:1;}
+.prob-name{font-family:'Poppins',sans-serif;font-weight:700;font-size:15px;margin-bottom:3px;}
+.prob-desc{font-size:12px;color:var(--gris);}
+.prob-badge{font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px;text-transform:uppercase;letter-spacing:.5px;flex-shrink:0;margin-right:24px;}
+.bf{background:rgba(46,204,113,.15);color:var(--vert);}
+.bm{background:rgba(243,156,18,.15);color:var(--orange);}
+.bu{background:rgba(231,76,60,.15);color:var(--rouge);}
+
+/* DIAG */
+#page-diag{max-width:680px;margin:0 auto;padding-bottom:80px;}
+.diag-hdr{background:#111;border-bottom:1px solid #222;padding:16px 24px;display:flex;align-items:center;gap:14px;}
+.btn-back{background:var(--noir3);border:1px solid #333;color:var(--blanc);padding:8px 16px;border-radius:8px;cursor:pointer;font-size:13px;display:flex;align-items:center;gap:6px;transition:.2s;font-family:'Inter',sans-serif;}
+.btn-back:hover{background:#333;}
+.diag-name{font-family:'Poppins',sans-serif;font-weight:700;font-size:17px;flex:1;}
+.prog-wrap{padding:0 24px;margin:20px 0;}
+.prog-bar{height:4px;background:#222;border-radius:4px;overflow:hidden;}
+.prog-fill{height:100%;background:var(--jaune);border-radius:4px;transition:width .4s;}
+.prog-lbl{font-size:11px;color:var(--gris);margin-top:6px;}
+.step-wrap{padding:0 24px;}
+
+.step-card{background:var(--noir2);border:1px solid #2a2a2a;border-radius:16px;padding:26px;margin-bottom:16px;animation:fu .3s ease;}
+@keyframes fu{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+.step-ey{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--jaune);font-weight:700;margin-bottom:10px;}
+.step-q{font-family:'Poppins',sans-serif;font-size:17px;font-weight:700;line-height:1.4;margin-bottom:8px;}
+.step-hint{font-size:12px;color:var(--gris);line-height:1.6;margin-bottom:20px;}
+
+.svg-box{background:#111;border:1px solid #2a2a2a;border-radius:12px;padding:16px;margin-bottom:20px;text-align:center;}
+.svg-cap{font-size:11px;color:var(--gris);margin-top:8px;font-style:italic;}
+
+.opts{display:flex;flex-direction:column;gap:10px;}
+.opt{background:var(--noir3);border:1px solid #333;border-radius:12px;padding:15px 18px;cursor:pointer;display:flex;align-items:center;gap:14px;transition:all .2s;text-align:left;width:100%;font-family:'Inter',sans-serif;animation:fu .3s ease backwards;}
+.opt:nth-child(1){animation-delay:.05s;} .opt:nth-child(2){animation-delay:.1s;} .opt:nth-child(3){animation-delay:.15s;}
+.opt:hover{border-color:var(--jaune);background:rgba(245,197,24,.06);transform:translateX(4px);}
+.opt-ic{width:38px;height:38px;border-radius:9px;background:rgba(255,255,255,.05);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.opt-lbl{font-size:14px;color:var(--blanc);font-weight:500;}
+.opt-sub{font-size:11px;color:var(--gris);margin-top:2px;}
+
+.res-card{border-radius:16px;padding:26px;margin-bottom:16px;animation:fu .3s ease;}
+.res-ok{background:rgba(46,204,113,.08);border:1px solid rgba(46,204,113,.3);}
+.res-warn{background:rgba(243,156,18,.08);border:1px solid rgba(243,156,18,.3);}
+.res-danger{background:rgba(231,76,60,.1);border:2px solid rgba(231,76,60,.5);}
+.res-hdr{display:flex;align-items:center;gap:14px;margin-bottom:18px;}
+.res-emoji{font-size:36px;}
+.res-title{font-family:'Poppins',sans-serif;font-weight:800;font-size:18px;}
+.res-sub{font-size:12px;color:var(--gris);margin-top:2px;}
+.steps-l{list-style:none;display:flex;flex-direction:column;gap:12px;margin-bottom:16px;}
+.steps-l li{display:flex;gap:12px;align-items:flex-start;}
+.snum{width:26px;height:26px;border-radius:50%;flex-shrink:0;background:rgba(245,197,24,.15);color:var(--jaune);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+.stxt{font-size:13px;color:rgba(240,240,240,.85);line-height:1.6;padding-top:2px;}
+.alert-b{background:rgba(231,76,60,.12);border:1px solid rgba(231,76,60,.3);border-radius:10px;padding:14px;font-size:12px;color:#ff8a80;line-height:1.7;display:flex;gap:8px;margin-top:12px;}
+.cons-b{background:rgba(52,152,219,.08);border:1px solid rgba(52,152,219,.25);border-radius:10px;padding:14px;font-size:12px;color:#7ec8e3;line-height:1.7;margin-top:12px;}
+
+.urgence-card{background:linear-gradient(135deg,#1a0000,#2a0000);border:2px solid var(--rouge);border-radius:16px;padding:30px;text-align:center;margin-bottom:16px;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(231,76,60,.3);}50%{box-shadow:0 0 0 12px rgba(231,76,60,0);}}
+.urg-emoji{font-size:52px;margin-bottom:14px;}
+.urg-title{font-family:'Poppins',sans-serif;font-weight:800;font-size:20px;color:var(--rouge);margin-bottom:8px;}
+.urg-text{font-size:13px;color:#ff8a80;line-height:1.7;margin-bottom:20px;}
+
+.btn-main{width:100%;background:var(--jaune);color:var(--noir);border:none;border-radius:12px;padding:16px;cursor:pointer;font-family:'Poppins',sans-serif;font-weight:700;font-size:15px;transition:all .2s;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:8px;}
+.btn-main:hover{background:#e6b800;transform:translateY(-1px);}
+.btn-main.v{background:var(--vert);color:#fff;}
+.btn-main.r{background:var(--rouge);color:#fff;}
+.btn-main.g{background:#333;color:var(--blanc);}
+
+.fb-sec{background:var(--noir2);border:1px solid #2a2a2a;border-radius:16px;padding:22px;margin-bottom:16px;}
+.fb-lbl{font-size:13px;font-weight:600;margin-bottom:10px;}
+.fb-ta{width:100%;background:#111;border:1px solid #333;border-radius:10px;padding:12px;color:var(--blanc);font-family:'Inter',sans-serif;font-size:13px;resize:vertical;min-height:90px;outline:none;transition:.2s;margin-top:12px;}
+.fb-ta:focus{border-color:var(--jaune);}
+.res-btns{display:flex;gap:10px;margin-top:12px;}
+.rb{flex:1;padding:13px;border-radius:10px;border:none;cursor:pointer;font-family:'Poppins',sans-serif;font-weight:700;font-size:13px;transition:.2s;}
+.rb.oui{background:var(--vert);color:#fff;}
+.rb.non{background:#333;color:var(--blanc);border:1px solid #444;}
+.rb:hover{opacity:.85;}
+
+.sec-banner{background:rgba(231,76,60,.08);border-top:1px solid rgba(231,76,60,.2);padding:10px 24px;font-size:11px;color:#ff8a80;display:flex;align-items:center;gap:8px;position:sticky;bottom:0;}
+
+svg text{font-family:'Inter',sans-serif;}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">
+    <span class="bolt">⚡</span>
+    <span class="name">Hwexi<em>Ayi</em></span>
+    <span class="tag">Quand l'énergie devient claire</span>
+  </div>
+  <div class="nav-links">
+    <a href="/">Accueil</a>
+    <a href="/diagnostic">Diagnostic</a>
+    <a href="/type">Calculer</a>
+    <a href="/urgence" class="nav-urgence">Urgence</a>
+  </div>
+</nav>
+
+<!-- PAGE LISTE -->
+<div id="page-liste" class="page active">
+  <div style="max-width:720px;margin:0 auto;padding:50px 24px;">
+    <div class="page-title">🔍 Diagnostic électrique intelligent</div>
+    <p class="page-subtitle">Sélectionnez votre problème pour démarrer le diagnostic guidé</p>
+    <div class="problems-list">
+      <div class="prob-card" onclick="start('lumiere')">
+        <div class="prob-icon ic-j">💡</div>
+        <div class="prob-info"><div class="prob-name">Pas de lumière</div><div class="prob-desc">Éclairage éteint, ampoule qui ne s'allume pas</div></div>
+        <span class="prob-badge bm">Moyen</span>
+      </div>
+      <div class="prob-card" onclick="start('courant')">
+        <div class="prob-icon ic-v">🔋</div>
+        <div class="prob-info"><div class="prob-name">Pas de courant</div><div class="prob-desc">Prises mortes, appareils sans alimentation</div></div>
+        <span class="prob-badge bm">Moyen</span>
+      </div>
+      <div class="prob-card" onclick="start('disjoncteur')">
+        <div class="prob-icon ic-o">⚡</div>
+        <div class="prob-info"><div class="prob-name">Disjoncteur qui saute</div><div class="prob-desc">Tableau électrique qui disjoncte souvent</div></div>
+        <span class="prob-badge bm">Moyen</span>
+      </div>
+      <div class="prob-card" onclick="start('prise')">
+        <div class="prob-icon ic-b">🔌</div>
+        <div class="prob-info"><div class="prob-name">Prise qui ne fonctionne pas</div><div class="prob-desc">Une ou plusieurs prises hors service</div></div>
+        <span class="prob-badge bf">Facile</span>
+      </div>
+      <div class="prob-card" onclick="start('surchauffe')">
+        <div class="prob-icon ic-r">🌡️</div>
+        <div class="prob-info"><div class="prob-name">Câble ou prise qui chauffe</div><div class="prob-desc">Chaleur anormale, odeur de brûlé, noircissement</div></div>
+        <span class="prob-badge bu">⚠ Urgent</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE DIAGNOSTIC -->
+<div id="page-diag" class="page">
+  <div class="diag-hdr">
+    <button class="btn-back" onclick="goBack()">← Retour</button>
+    <div class="diag-name" id="diag-name">Diagnostic</div>
+  </div>
+  <div class="prog-wrap">
+    <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:10%"></div></div>
+    <div class="prog-lbl" id="prog-lbl">Démarrage...</div>
+  </div>
+  <div class="step-wrap" id="step-wrap"></div>
+  <div class="sec-banner">⚠️ <span id="sec-txt">Ne manipulez jamais l'électricité mains mouillées. En cas de doute, coupez le disjoncteur principal.</span></div>
+</div>
+
+<script>
+// ======= SVG =======
+const SVG = {
+tableau:`<div class="svg-box"><svg width="300" height="170" viewBox="0 0 300 170">
+  <rect x="10" y="10" width="280" height="150" rx="10" fill="#1a1a1a" stroke="#333" stroke-width="1.5"/>
+  <text x="150" y="28" text-anchor="middle" fill="#f5c518" font-family="Poppins" font-size="12" font-weight="700">TABLEAU ÉLECTRIQUE</text>
+  <rect x="30" y="38" width="55" height="95" rx="6" fill="#111" stroke="#f5c518" stroke-width="2"/>
+  <rect x="43" y="52" width="29" height="14" rx="3" fill="#f5c518"/>
+  <text x="57" y="118" text-anchor="middle" fill="#f5c518" font-size="7">Disj.</text>
+  <text x="57" y="128" text-anchor="middle" fill="#888" font-size="7">Différentiel</text>
+  <rect x="105" y="38" width="35" height="95" rx="4" fill="#111" stroke="#2ecc71" stroke-width="1.5"/>
+  <rect x="117" y="52" width="11" height="9" rx="2" fill="#2ecc71"/>
+  <text x="122" y="118" text-anchor="middle" fill="#2ecc71" font-size="8">DPN</text>
+  <text x="122" y="128" text-anchor="middle" fill="#888" font-size="7">Lumière</text>
+  <rect x="150" y="38" width="35" height="95" rx="4" fill="#111" stroke="#3498db" stroke-width="1.5"/>
+  <rect x="162" y="52" width="11" height="9" rx="2" fill="#3498db"/>
+  <text x="167" y="118" text-anchor="middle" fill="#3498db" font-size="8">DPN</text>
+  <text x="167" y="128" text-anchor="middle" fill="#888" font-size="7">Prises</text>
+  <rect x="195" y="38" width="35" height="95" rx="4" fill="#111" stroke="#f39c12" stroke-width="1.5"/>
+  <rect x="207" y="52" width="11" height="9" rx="2" fill="#f39c12"/>
+  <text x="212" y="118" text-anchor="middle" fill="#f39c12" font-size="8">DPN</text>
+  <text x="212" y="128" text-anchor="middle" fill="#888" font-size="7">Clim</text>
+  <rect x="240" y="38" width="35" height="95" rx="4" fill="#111" stroke="#888" stroke-width="1"/>
+  <rect x="252" y="52" width="11" height="9" rx="2" fill="#444"/>
+  <text x="257" y="118" text-anchor="middle" fill="#888" font-size="8">DPN</text>
+  <text x="257" y="128" text-anchor="middle" fill="#888" font-size="7">Autre</text>
+</svg><div class="svg-cap">Votre tableau électrique — localisez-le près de l'entrée de votre logement</div></div>`,
+
+dd:`<div class="svg-box"><svg width="240" height="170" viewBox="0 0 240 170">
+  <rect x="80" y="10" width="80" height="150" rx="10" fill="#1a1a1a" stroke="#f5c518" stroke-width="2"/>
+  <text x="120" y="30" text-anchor="middle" fill="#f5c518" font-family="Poppins" font-size="10" font-weight="700">Disjoncteur différentiel</text>
+  <text x="120" y="42" text-anchor="middle" fill="#888" font-size="9">(Grand levier principal)</text>
+  <rect x="95" y="52" width="50" height="24" rx="5" fill="rgba(46,204,113,.2)" stroke="#2ecc71" stroke-width="1"/>
+  <text x="120" y="68" text-anchor="middle" fill="#2ecc71" font-size="10" font-weight="700">HAUT = ON ✓</text>
+  <rect x="95" y="86" width="50" height="24" rx="5" fill="rgba(231,76,60,.2)" stroke="#e74c3c" stroke-width="1"/>
+  <text x="120" y="102" text-anchor="middle" fill="#e74c3c" font-size="10" font-weight="700">BAS = OFF ✗</text>
+  <rect x="105" y="58" width="30" height="48" rx="4" fill="#333" stroke="#444"/>
+  <rect x="108" y="60" width="24" height="18" rx="3" fill="#f5c518"/>
+  <text x="20" y="70" fill="#2ecc71" font-size="24">↑</text>
+  <text x="10" y="72" fill="#2ecc71" font-size="10">ON</text>
+  <text x="20" y="108" fill="#e74c3c" font-size="24">↓</text>
+  <text x="8" y="110" fill="#e74c3c" font-size="10">OFF</text>
+  <text x="120" y="152" text-anchor="middle" fill="#888" font-size="9">Relevez vers le HAUT d'un geste ferme</text>
+</svg><div class="svg-cap">Disjoncteur différentiel en bas = déclenché. Relevez-le vers le haut.</div></div>`,
+
+dpn:`<div class="svg-box"><svg width="220" height="170" viewBox="0 0 220 170">
+  <rect x="75" y="10" width="70" height="150" rx="8" fill="#1a1a1a" stroke="#2ecc71" stroke-width="1.5"/>
+  <text x="110" y="28" text-anchor="middle" fill="#2ecc71" font-family="Poppins" font-size="11" font-weight="700">DPN</text>
+  <text x="110" y="40" text-anchor="middle" fill="#888" font-size="8">Disjoncteur Phase/Neutre</text>
+  <rect x="88" y="50" width="44" height="20" rx="4" fill="rgba(46,204,113,.2)" stroke="#2ecc71"/>
+  <text x="110" y="64" text-anchor="middle" fill="#2ecc71" font-size="9" font-weight="700">↑ ON</text>
+  <rect x="88" y="80" width="44" height="20" rx="4" fill="rgba(231,76,60,.2)" stroke="#e74c3c"/>
+  <text x="110" y="94" text-anchor="middle" fill="#e74c3c" font-size="9" font-weight="700">↓ OFF</text>
+  <rect x="98" y="55" width="24" height="42" rx="3" fill="#333" stroke="#444"/>
+  <rect x="100" y="57" width="20" height="16" rx="2" fill="#2ecc71"/>
+  <text x="20" y="68" fill="#2ecc71" font-size="9">Lumière</text>
+  <text x="20" y="78" fill="#2ecc71" font-size="9">allumée</text>
+  <text x="155" y="94" fill="#e74c3c" font-size="9">Circuit</text>
+  <text x="155" y="104" fill="#e74c3c" font-size="9">coupé</text>
+  <text x="110" y="152" text-anchor="middle" fill="#888" font-size="8">Petit disjoncteur par circuit</text>
+</svg><div class="svg-cap">DPN = petit disjoncteur individuel par circuit (lumière, prises, clim...)</div></div>`,
+
+sbee:`<div class="svg-box"><svg width="240" height="150" viewBox="0 0 240 150">
+  <rect x="10" y="10" width="220" height="130" rx="10" fill="#1a1a1a" stroke="#f39c12" stroke-width="1.5"/>
+  <text x="120" y="30" text-anchor="middle" fill="#f39c12" font-family="Poppins" font-size="12" font-weight="700">Compteur SBEE</text>
+  <text x="120" y="43" text-anchor="middle" fill="#888" font-size="9">Disjoncteur principal / Compteur</text>
+  <rect x="75" y="55" width="90" height="65" rx="8" fill="#111" stroke="#f39c12" stroke-width="1.5"/>
+  <circle cx="120" cy="80" r="15" fill="none" stroke="#f39c12" stroke-width="1.5"/>
+  <text x="120" y="85" text-anchor="middle" font-size="14" fill="#f39c12">⚡</text>
+  <rect x="90" y="105" width="60" height="10" rx="3" fill="#f39c12" opacity=".8"/>
+  <text x="120" y="114" text-anchor="middle" font-size="8" fill="#111" font-weight="700">ON / OFF</text>
+  <text x="35" y="78" fill="#f39c12" font-size="9">Scellé</text>
+  <text x="35" y="89" fill="#f39c12" font-size="9">SBEE</text>
+  <line x1="60" y1="83" x2="75" y2="83" stroke="#f39c12" stroke-width="1" stroke-dasharray="3"/>
+</svg><div class="svg-cap">Le disjoncteur SBEE peut être sous scellé. Ne pas briser le scellé sans autorisation.</div></div>`,
+
+ampoule:`<div class="svg-box"><svg width="220" height="150" viewBox="0 0 220 150">
+  <text x="110" y="18" text-anchor="middle" fill="#f5c518" font-family="Poppins" font-size="11" font-weight="700">Remplacement d'ampoule</text>
+  <circle cx="110" cy="68" r="38" fill="#1a1a1a" stroke="#f5c518" stroke-width="1.5"/>
+  <text x="110" y="78" text-anchor="middle" font-size="30">💡</text>
+  <rect x="98" y="104" width="24" height="12" rx="2" fill="#333"/>
+  <rect x="96" y="114" width="28" height="10" rx="2" fill="#444"/>
+  <text x="10" y="133" fill="#e74c3c" font-size="9">① Éteindre l'interrupteur d'abord</text>
+  <text x="10" y="145" fill="#2ecc71" font-size="9">② Attendre 2 min si ampoule chaude</text>
+  <text x="160" y="133" fill="#2ecc71" font-size="9">③ Visser</text>
+  <text x="160" y="145" fill="#2ecc71" font-size="9">sens horaire</text>
+</svg><div class="svg-cap">Toujours éteindre l'interrupteur avant de toucher une ampoule</div></div>`
+};
+
+// ======= DATA =======
+const LABELS = {
+  lumiere:'💡 Pas de lumière',
+  courant:'🔋 Pas de courant',
+  disjoncteur:'⚡ Disjoncteur qui saute',
+  prise:'🔌 Prise qui ne fonctionne pas',
+  surchauffe:'🌡️ Câble/Prise qui chauffe'
+};
+
+// ======= STATE =======
+let hist=[], prob='', sess={};
+
+// ======= NAV =======
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function start(p){
+  prob=p;
+  hist=[];
+  sess={prob:p, date:new Date().toLocaleString('fr-FR'), statut:'en_cours', remarque:''};
+  showPage('page-diag');
+  document.getElementById('diag-name').textContent=LABELS[p]||p;
+  document.getElementById('sec-txt').textContent='Ne manipulez jamais l\'électricité mains mouillées. En cas de doute, coupez le disjoncteur principal.';
+  go(STEPS[p+'_0']);
+}
+
+function go(step, push=true){
+  if(!step){console.warn('step undefined');return;}
+  if(push) hist.push(step);
+  document.getElementById('prog-fill').style.width=(step.prog||10)+'%';
+  document.getElementById('prog-lbl').textContent=step.etape||'Diagnostic en cours...';
+  if(step.banner) document.getElementById('sec-txt').textContent=step.banner;
+  document.getElementById('step-wrap').innerHTML=render(step);
+}
+
+function goBack(){
+  if(hist.length<=1){showPage('page-liste');return;}
+  hist.pop();
+  go(hist[hist.length-1], false);
+}
+
+function sel(id){
+  const s=STEPS[id];
+  if(!s){console.warn('missing step:',id);return;}
+  go(s);
+}
+
+// ======= RENDER =======
+function render(s){
+  if(s.type==='urgence') return renderUrgence(s);
+  if(s.type==='result')  return renderResult(s);
+  return renderQuestion(s);
+}
+
+function renderQuestion(s){
+  return `<div class="step-card">
+    <div class="step-ey">${s.etape||''}</div>
+    <div class="step-q">${s.q}</div>
+    ${s.hint?`<div class="step-hint">💡 ${s.hint}</div>`:''}
+    ${s.svg?SVG[s.svg]:''}
+    <div class="opts">${s.opts.map(o=>`
+      <button class="opt" onclick="sel('${o.n}')">
+        <div class="opt-ic">${o.ic}</div>
+        <div><div class="opt-lbl">${o.l}</div>${o.s?`<div class="opt-sub">${o.s}</div>`:''}</div>
+      </button>`).join('')}
+    </div>
+  </div>`;
+}
+
+function renderResult(s){
+  const cls={ok:'res-ok',warn:'res-warn',danger:'res-danger'}[s.niv]||'res-warn';
+  return `<div class="res-card ${cls}">
+    <div class="res-hdr">
+      <div class="res-emoji">${s.emoji}</div>
+      <div><div class="res-title">${s.title}</div><div class="res-sub">${s.sub||''}</div></div>
+    </div>
+    <ul class="steps-l">${s.steps.map((t,i)=>`<li><div class="snum">${i+1}</div><div class="stxt">${t}</div></li>`).join('')}</ul>
+    ${s.alert?`<div class="alert-b">⚠️ <span>${s.alert}</span></div>`:''}
+    ${s.conseil?`<div class="cons-b">💡 <strong>Conseil :</strong> ${s.conseil}</div>`:''}
+    ${s.tech?`<button class="btn-main r" style="margin-top:16px" onclick="contacterTechnicien()">📞 Contacter un technicien</button>`:''}
+  </div>${renderFeedback()}`;
+}
+
+function renderUrgence(s){
+  return `<div class="urgence-card">
+    <div class="urg-emoji">🚨</div>
+    <div class="urg-title">${s.title}</div>
+    <div class="urg-text">${s.text}</div>
+    <button class="btn-main r" onclick="contacterTechnicien()">📞 Contacter un technicien en urgence</button>
+  </div>${renderFeedback()}`;
+}
+
+function renderFeedback(){
+  return `<div class="fb-sec" id="fb-sec">
+    <div class="fb-lbl">Le problème a-t-il été résolu ?</div>
+    <div class="res-btns">
+      <button class="rb oui" id="btn-oui" onclick="choixResolu()">✅ Oui, résolu !</button>
+      <button class="rb non" id="btn-non" onclick="choixNonResolu()">❌ Non, toujours en panne</button>
+    </div>
+
+    <!-- Panel OUI -->
+    <div id="fb-resolu" style="display:none;margin-top:16px;animation:fu .3s ease">
+      <div style="font-size:14px;color:var(--vert);font-weight:600;margin-bottom:12px">🙏 Merci pour votre passage !</div>
+      <textarea class="fb-ta" id="fb-txt-ok" placeholder="Remarques supplémentaires... (optionnel)"></textarea>
+      <button class="btn-main v" style="margin-top:10px" onclick="envoyerResolu()">📤 Envoyer le rapport</button>
+    </div>
+
+    <!-- Panel NON -->
+    <div id="fb-nonresolu" style="display:none;margin-top:16px;animation:fu .3s ease">
+      <div style="font-size:14px;color:var(--orange);font-weight:600;margin-bottom:8px">Ne vous inquiétez pas, nous allons vous aider 🤝</div>
+      <div style="font-size:12px;color:var(--gris);margin-bottom:10px">Veuillez nous décrire ce qui s'est passé et vos observations :</div>
+      <textarea class="fb-ta" id="fb-txt-non" placeholder="Ex: J'ai relevé le disjoncteur différentiel mais il retombe toujours..." style="border-color:var(--orange)"></textarea>
+      <div id="fb-err" style="display:none;color:var(--rouge);font-size:11px;margin-top:6px">⚠ Ce champ est obligatoire avant de contacter un technicien.</div>
+      <button class="btn-main r" style="margin-top:12px" onclick="envoyerNonResolu()">📞 Contacter un technicien</button>
+    </div>
+  </div>`;
+}
+
+// ======= FEEDBACK =======
+function choixResolu(){
+  document.getElementById('btn-oui').style.opacity='1';
+  document.getElementById('btn-non').style.opacity='.35';
+  document.getElementById('btn-oui').disabled=true;
+  document.getElementById('btn-non').disabled=true;
+  document.getElementById('fb-resolu').style.display='block';
+  document.getElementById('fb-nonresolu').style.display='none';
+  sess.statut='resolu';
+}
+
+function choixNonResolu(){
+  document.getElementById('btn-non').style.background='var(--rouge)';
+  document.getElementById('btn-non').style.color='#fff';
+  document.getElementById('btn-oui').style.opacity='.35';
+  document.getElementById('btn-oui').disabled=true;
+  document.getElementById('btn-non').disabled=true;
+  document.getElementById('fb-nonresolu').style.display='block';
+  document.getElementById('fb-resolu').style.display='none';
+  sess.statut='non_resolu';
+}
+
+function envoyerResolu(){
+  const remarque = document.getElementById('fb-txt-ok').value || '';
+  sess.remarque = remarque;
+  envoyerVersFlask('resolu', remarque);
+  document.getElementById('fb-sec').innerHTML=`
+    <div style="text-align:center;padding:24px">
+      <div style="font-size:40px;margin-bottom:10px">🎉</div>
+      <div style="font-family:Poppins,sans-serif;font-weight:700;font-size:16px;color:var(--vert);margin-bottom:6px">Rapport envoyé avec succès !</div>
+      <div style="font-size:12px;color:var(--gris);margin-bottom:18px">Merci d'avoir utilisé HwexiAyi.</div>
+      <button class="btn-main g" onclick="showPage('page-liste')" style="max-width:220px;margin:0 auto">← Nouveau diagnostic</button>
+    </div>`;
+}
+
+function envoyerNonResolu(){
+  const txt = document.getElementById('fb-txt-non');
+  const err = document.getElementById('fb-err');
+  if(!txt.value.trim()){
+    err.style.display='block';
+    txt.style.borderColor='var(--rouge)';
+    txt.focus();
+    return;
+  }
+  err.style.display='none';
+  sess.remarque = txt.value.trim();
+  envoyerVersFlask('non_resolu_technicien', sess.remarque);
+  contacterTechnicien();
+}
+
+function contacterTechnicien(){
+  // Envoie le rapport puis redirige vers la page urgence Flask
+  envoyerVersFlask(sess.statut||'technicien', sess.remarque||'Demande technicien depuis diagnostic');
+  window.location.href = '/urgence';
+}
+
+async function envoyerVersFlask(statut, remarque){
+  const payload = {
+    date: new Date().toLocaleString('fr-FR'),
+    probleme: LABELS[prob] || prob,
+    statut: statut,
+    remarque: remarque || ''
+  };
+  try {
+    await fetch('/api/rapport', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(payload)
+    });
+  } catch(e){
+    console.warn('Rapport non envoyé au serveur:', e);
+  }
+}
+
+// ======= ARBRE DE DÉCISION =======
+const STEPS = {
+
+/* ===== PAS DE LUMIÈRE ===== */
+lumiere_0:{id:'lumiere_0',prog:15,etape:'Étape 1 — Étendue du problème',
+  q:'La panne de lumière concerne-t-elle toute la maison ou juste une pièce ?',
+  hint:'Vérifiez une autre pièce pour confirmer l\'étendue.',
+  opts:[{ic:'🏠',l:'Toute la maison',s:'Aucune lumière nulle part',n:'lum_mais_1'},
+        {ic:'🚪',l:'Juste une pièce',s:'Reste de la maison OK',n:'lum_piec_1'}]},
+
+lum_mais_1:{id:'lum_mais_1',prog:30,etape:'Étape 2 — Tableau électrique',
+  q:'Rendez-vous devant votre tableau électrique. Y êtes-vous ?',
+  hint:'Le tableau est souvent près de l\'entrée ou dans le couloir.',svg:'tableau',
+  opts:[{ic:'✅',l:'Oui, je suis devant le tableau',n:'lum_mais_dd'},
+        {ic:'❓',l:'Je ne trouve pas mon tableau',n:'lum_notab'}]},
+
+lum_mais_dd:{id:'lum_mais_dd',prog:50,etape:'Étape 3 — Vérifier le Disjoncteur différentiel',
+  q:'Le grand levier (Disjoncteur différentiel) est-il en position BASSE ?',
+  hint:'Le Disjoncteur différentiel est le plus grand interrupteur. En bas = déclenché (problème).',svg:'dd',
+  opts:[{ic:'⬇️',l:'Oui — le levier est en bas (déclenché)',n:'lum_mais_relDD'},
+        {ic:'⬆️',l:'Non — le levier est en haut (normal)',n:'lum_mais_sbee'}]},
+
+lum_mais_relDD:{id:'lum_mais_relDD',prog:70,etape:'Étape 4 — Relever le Disjoncteur différentiel',
+  q:'Relevez le levier du Disjoncteur différentiel vers le HAUT d\'un geste ferme. Résultat ?',svg:'dd',
+  opts:[{ic:'✅',l:'La lumière est revenue !',n:'res_lum_ok'},
+        {ic:'⚡',l:'Il retombe immédiatement',n:'res_tech'},
+        {ic:'❌',l:'Relevé mais toujours pas de lumière',n:'lum_mais_sbee'}]},
+
+lum_mais_sbee:{id:'lum_mais_sbee',prog:70,etape:'Étape 4 — Disjoncteur SBEE',
+  q:'Cherchez le boîtier SBEE (compteur). L\'interrupteur est-il en position OFF ?',svg:'sbee',
+  opts:[{ic:'🔴',l:'OFF — disjoncteur SBEE coupé',n:'lum_sbee_rem'},
+        {ic:'🟢',l:'ON — disjoncteur SBEE actif',n:'res_tech'}]},
+
+lum_sbee_rem:{id:'lum_sbee_rem',prog:88,etape:'Étape 5 — Remettre le SBEE',
+  q:'S\'il n\'est pas scellé, remettez-le en position ON. La lumière est-elle revenue ?',
+  hint:'Si le disjoncteur est sous scellé SBEE, ne pas le toucher — appelez la SBEE.',
+  opts:[{ic:'✅',l:'Oui — lumière revenue !',n:'res_lum_ok'},
+        {ic:'🔒',l:'Il est scellé (ne peut pas être touché)',n:'res_sbee'},
+        {ic:'❌',l:'Remis mais toujours pas de lumière',n:'res_tech'}]},
+
+lum_notab:{id:'lum_notab',prog:35,etape:'Étape 3 — Localiser le tableau',
+  q:'Demandez à votre propriétaire. En attendant, souhaitez-vous contacter un technicien ?',
+  opts:[{ic:'🔍',l:'J\'ai trouvé le tableau',n:'lum_mais_dd'},
+        {ic:'📞',l:'Je préfère appeler un technicien',n:'res_tech'}]},
+
+lum_piec_1:{id:'lum_piec_1',prog:30,etape:'Étape 2 — Tableau électrique',
+  q:'Rendez-vous devant votre tableau électrique. Y êtes-vous ?',svg:'tableau',
+  opts:[{ic:'✅',l:'Oui, je suis devant le tableau',n:'lum_piec_dd'},
+        {ic:'❓',l:'Je ne trouve pas',n:'lum_notab'}]},
+
+lum_piec_dd:{id:'lum_piec_dd',prog:48,etape:'Étape 3 — Vérifier le Disjoncteur différentiel',
+  q:'Le Disjoncteur différentiel est-il en position BASSE ?',svg:'dd',
+  opts:[{ic:'⬇️',l:'Oui — Disjoncteur différentiel en bas',n:'lum_piec_relDD'},
+        {ic:'⬆️',l:'Non — Disjoncteur différentiel en haut',n:'lum_piec_dpn'}]},
+
+lum_piec_relDD:{id:'lum_piec_relDD',prog:65,etape:'Étape 4 — Relever le Disjoncteur différentiel',
+  q:'Relevez le Disjoncteur différentiel vers le haut. La lumière de la pièce est-elle revenue ?',svg:'dd',
+  opts:[{ic:'✅',l:'Oui — lumière revenue !',n:'res_lum_ok'},
+        {ic:'⚡',l:'Il retombe immédiatement',n:'res_tech'},
+        {ic:'❌',l:'Relevé mais toujours rien',n:'lum_piec_dpn'}]},
+
+lum_piec_dpn:{id:'lum_piec_dpn',prog:68,etape:'Étape 4 — Vérifier le DPN Éclairage',
+  q:'Trouvez le DPN "Lumière" ou "Éclairage". Est-il en position BASSE (OFF) ?',svg:'dpn',
+  opts:[{ic:'⬇️',l:'Oui — DPN en bas (déclenché)',n:'lum_piec_relDPN'},
+        {ic:'⬆️',l:'Non — DPN en haut (normal)',n:'lum_piec_amp'}]},
+
+lum_piec_relDPN:{id:'lum_piec_relDPN',prog:82,etape:'Étape 5 — Relever le DPN',
+  q:'Relevez le DPN vers le haut. Résultat ?',svg:'dpn',
+  opts:[{ic:'✅',l:'Lumière revenue !',n:'res_lum_ok'},
+        {ic:'⚡',l:'Il retombe immédiatement',n:'res_tech'},
+        {ic:'❌',l:'Relevé mais rien',n:'lum_piec_amp'}]},
+
+lum_piec_amp:{id:'lum_piec_amp',prog:90,etape:'Étape 5 — Vérifier l\'ampoule',
+  q:'Éteignez l\'interrupteur, puis remplacez l\'ampoule de la pièce.',svg:'ampoule',
+  opts:[{ic:'✅',l:'Nouvelle ampoule — lumière revenue !',n:'res_amp_ok'},
+        {ic:'❌',l:'Nouvelle ampoule mais toujours rien',n:'res_tech'}]},
+
+/* ===== PAS DE COURANT ===== */
+courant_0:{id:'courant_0',prog:15,etape:'Étape 1 — Étendue du problème',
+  q:'Le manque de courant concerne-t-il toute la maison ou une zone précise ?',
+  hint:'Testez un chargeur de téléphone sur différentes prises.',
+  opts:[{ic:'🏠',l:'Toute la maison',s:'Aucune prise ne fonctionne',n:'cou_mais_1'},
+        {ic:'🚪',l:'Juste une pièce',s:'Prises d\'une pièce mortes',n:'cou_piec_1'},
+        {ic:'🔌',l:'Juste une prise',s:'Une seule prise en panne',n:'cou_prise_1'}]},
+
+cou_mais_1:{id:'cou_mais_1',prog:30,etape:'Étape 2 — Tableau électrique',
+  q:'Rendez-vous devant votre tableau électrique.',svg:'tableau',
+  opts:[{ic:'✅',l:'Je suis devant le tableau',n:'cou_mais_dd'},
+        {ic:'❓',l:'Je ne trouve pas le tableau',n:'lum_notab'}]},
+
+cou_mais_dd:{id:'cou_mais_dd',prog:50,etape:'Étape 3 — Vérifier le Disjoncteur différentiel',
+  q:'Le Disjoncteur différentiel est-il en position BASSE ?',svg:'dd',
+  opts:[{ic:'⬇️',l:'Oui — Disjoncteur différentiel en bas',n:'cou_relDD'},
+        {ic:'⬆️',l:'Non — Disjoncteur différentiel en haut',n:'cou_mais_sbee'}]},
+
+cou_relDD:{id:'cou_relDD',prog:68,etape:'Étape 4 — Relever le Disjoncteur différentiel',
+  q:'Relevez le Disjoncteur différentiel. Le courant est-il revenu ?',svg:'dd',
+  opts:[{ic:'✅',l:'Courant revenu !',n:'res_cou_ok'},
+        {ic:'⚡',l:'Il retombe immédiatement',n:'cou_debranch'},
+        {ic:'❌',l:'Relevé mais toujours rien',n:'cou_mais_sbee'}]},
+
+cou_debranch:{id:'cou_debranch',prog:78,etape:'Étape 5 — Débrancher les appareils',
+  q:'Débranchez TOUS vos appareils, puis relevez à nouveau le Disjoncteur différentiel.',
+  hint:'Climatiseur, réfrigérateur, chargeurs... tout débrancher.',
+  opts:[{ic:'✅',l:'Tout débranché — Disjoncteur différentiel tient maintenant',n:'res_cou_surcharge'},
+        {ic:'⚡',l:'Disjoncteur différentiel tombe encore sans aucun appareil',n:'res_tech'}]},
+
+cou_mais_sbee:{id:'cou_mais_sbee',prog:72,etape:'Étape 4 — Vérifier le SBEE',
+  q:'Le disjoncteur SBEE est-il en position OFF ?',svg:'sbee',
+  opts:[{ic:'🔴',l:'OFF',n:'lum_sbee_rem'},
+        {ic:'🟢',l:'ON — tout est normal au compteur',n:'res_tech'}]},
+
+cou_piec_1:{id:'cou_piec_1',prog:35,etape:'Étape 2 — Tableau électrique',
+  q:'Allez au tableau. Vérifiez le DPN "Prises" de la pièce concernée.',svg:'dpn',
+  opts:[{ic:'⬇️',l:'DPN Prises en bas (déclenché)',n:'cou_piec_relDPN'},
+        {ic:'⬆️',l:'DPN Prises en haut (normal)',n:'cou_piec_dd'}]},
+
+cou_piec_relDPN:{id:'cou_piec_relDPN',prog:62,etape:'Étape 3 — Relever le DPN',
+  q:'Relevez le DPN Prises. Résultat ?',svg:'dpn',
+  opts:[{ic:'✅',l:'Il tient — courant revenu !',n:'res_cou_ok'},
+        {ic:'⚡',l:'Il retombe immédiatement',n:'cou_debranch'},
+        {ic:'🔄',l:'Il tient mais retombe après utilisation',n:'res_cou_appdef'}]},
+
+cou_piec_dd:{id:'cou_piec_dd',prog:52,etape:'Étape 3 — Vérifier le Disjoncteur différentiel',
+  q:'Le Disjoncteur différentiel est-il en bas ?',svg:'dd',
+  opts:[{ic:'⬇️',l:'Disjoncteur différentiel en bas',n:'cou_relDD'},
+        {ic:'⬆️',l:'Disjoncteur différentiel en haut — tout normal',n:'res_tech'}]},
+
+cou_prise_1:{id:'cou_prise_1',prog:30,etape:'Étape 2 — Test de l\'appareil',
+  q:'Testez un 2ème appareil différent sur la même prise. Résultat ?',
+  hint:'Cela permet de déterminer si le problème vient de la prise ou de l\'appareil.',
+  opts:[{ic:'✅',l:'2e appareil fonctionne sur cette prise',s:'L\'appareil original est en panne',n:'res_app_panne'},
+        {ic:'❌',l:'Rien ne fonctionne sur cette prise',s:'La prise est hors service',n:'cou_prise_vis'}]},
+
+cou_prise_vis:{id:'cou_prise_vis',prog:55,etape:'Étape 3 — Inspection de la prise',
+  q:'Inspectez la prise. Y a-t-il des dommages visibles ?',
+  opts:[{ic:'🔥',l:'Noircie, brûlée ou plastique fondu',n:'res_prise_brul'},
+        {ic:'🔲',l:'Visuellement normale',n:'prise_circuit'}]},
+
+/* ===== DISJONCTEUR ===== */
+disjoncteur_0:{id:'disjoncteur_0',prog:15,etape:'Étape 1 — Identification',
+  q:'Rendez-vous au tableau. Quel type de disjoncteur a sauté ?',svg:'tableau',
+  opts:[{ic:'⚡',l:'Le Disjoncteur différentiel',s:'Le plus gros, souvent en premier',n:'disj_dd_1'},
+        {ic:'🔘',l:'Un petit DPN de circuit',s:'Petit disjoncteur individuel',n:'disj_dpn_1'}]},
+
+disj_dd_1:{id:'disj_dd_1',prog:40,etape:'Étape 2 — Débrancher les appareils',
+  q:'Débranchez vos appareils un par un. Après chaque débranchement, relevez le Disjoncteur différentiel.',
+  hint:'Commencez par les gros : climatiseur, réfrigérateur, chauffe-eau.',svg:'dd',
+  opts:[{ic:'✅',l:'Le Disjoncteur différentiel tient après un débranchement',s:'Appareil défaillant identifié',n:'res_disj_app'},
+        {ic:'⚡',l:'Le Disjoncteur différentiel ne tient jamais — même sans appareils',s:'Problème d\'installation',n:'res_tech'},
+        {ic:'🔁',l:'Tient mais resaute après utilisation',n:'res_disj_surch'}]},
+
+disj_dpn_1:{id:'disj_dpn_1',prog:40,etape:'Étape 2 — Identifier le circuit',
+  q:'Quel DPN a sauté ? (Regardez l\'étiquette sur votre tableau)',svg:'tableau',
+  opts:[{ic:'💡',l:'DPN Éclairage / Lumière',n:'lum_piec_relDPN'},
+        {ic:'🔌',l:'DPN Prises',n:'cou_piec_relDPN'},
+        {ic:'❄️',l:'DPN Climatisation / Gros appareils',n:'disj_clim'}]},
+
+disj_clim:{id:'disj_clim',prog:65,etape:'Étape 3 — Circuit climatisation',
+  q:'Éteignez et débranchez le climatiseur. Puis relevez le DPN.',svg:'dpn',
+  opts:[{ic:'✅',l:'DPN tient — surcharge identifiée',n:'res_disj_surch'},
+        {ic:'⚡',l:'DPN retombe encore',n:'res_tech'}]},
+
+/* ===== PRISE ===== */
+prise_0:{id:'prise_0',prog:15,etape:'Étape 1 — Test de l\'appareil',
+  q:'Testez votre appareil sur une autre prise — fonctionne-t-il ?',
+  hint:'Utilisez un chargeur de téléphone, simple à tester.',
+  opts:[{ic:'✅',l:'Oui — marche sur une autre prise',s:'Problème isolé à cette prise',n:'prise_isolee'},
+        {ic:'❌',l:'Non — ne marche nulle part',s:'L\'appareil est peut-être en panne',n:'prise_app_test'},
+        {ic:'🔌',l:'Plusieurs prises mortes dans la pièce',s:'Problème de circuit',n:'prise_circuit'}]},
+
+prise_isolee:{id:'prise_isolee',prog:40,etape:'Étape 2 — Inspection de la prise',
+  q:'Inspectez la prise défaillante. Y a-t-il des signes visibles de dommage ?',
+  opts:[{ic:'🔥',l:'Noircie, brûlée ou plastique fondu',n:'res_prise_brul'},
+        {ic:'🔲',l:'Visuellement normale',n:'prise_circuit'}]},
+
+prise_app_test:{id:'prise_app_test',prog:35,etape:'Étape 2 — Confirmation',
+  q:'Testez un 2ème appareil différent sur la même prise.',
+  opts:[{ic:'✅',l:'Le 2e appareil fonctionne sur la prise',n:'res_app_panne'},
+        {ic:'❌',l:'Rien ne fonctionne sur cette prise',n:'prise_circuit'}]},
+
+prise_circuit:{id:'prise_circuit',prog:58,etape:'Étape 3 — Tableau électrique',
+  q:'Allez au tableau. Le DPN "Prises" est-il en position basse ?',svg:'dpn',
+  opts:[{ic:'⬇️',l:'Oui — DPN Prises en bas',n:'cou_piec_relDPN'},
+        {ic:'⬆️',l:'Non — DPN Prises normal',n:'res_prise_tech'}]},
+
+/* ===== SURCHAUFFE ===== */
+surchauffe_0:{id:'surchauffe_0',prog:10,etape:'⚠ Étape 1 — Évaluation du danger',
+  banner:'🚨 Odeur de brûlé = coupez le disjoncteur principal IMMÉDIATEMENT !',
+  q:'Y a-t-il une odeur de brûlé ou un noircissement visible sur le câble/la prise ?',
+  hint:'Regardez attentivement SANS TOUCHER si vous sentez un danger.',
+  opts:[{ic:'👃',l:'Oui — odeur de brûlé et/ou noircissement',s:'Danger immédiat',n:'sur_danger'},
+        {ic:'🌡️',l:'Non — juste chaud au toucher',s:'Pas d\'odeur suspecte',n:'sur_chaud_1'}]},
+
+sur_danger:{id:'sur_danger',type:'urgence',prog:100,
+  title:'DANGER — Coupez le courant immédiatement !',
+  text:'Une odeur de brûlé ou un noircissement = risque d\'incendie électrique.<br><br><strong>① Coupez le Disjoncteur différentiel (principal)</strong><br><strong>② N\'utilisez plus cette installation</strong><br><strong>③ Évacuez si nécessaire</strong>'},
+
+sur_chaud_1:{id:'sur_chaud_1',prog:40,etape:'Étape 2 — Charge de la prise',
+  q:'Combien d\'appareils sont branchés sur cette prise ou multiprise ?',
+  hint:'La puissance maximale recommandée est de 3500W par prise au Bénin.',
+  opts:[{ic:'🔌',l:'3 appareils ou plus (multiprise chargée)',n:'sur_surcharge'},
+        {ic:'⚡',l:'Un seul appareil puissant (clim, chauffe-eau...)',n:'sur_puissant'},
+        {ic:'📱',l:'Un seul appareil ordinaire',n:'sur_connexion'}]},
+
+sur_surcharge:{id:'sur_surcharge',prog:70,etape:'Étape 3 — Test de surcharge',
+  q:'Débranchez la moitié des appareils. La prise commence-t-elle à refroidir ?',
+  hint:'Attendez 5 minutes après avoir débranché.',
+  opts:[{ic:'✅',l:'Oui — ça refroidit',n:'res_sur_ok'},
+        {ic:'❌',l:'Non — toujours très chaud',n:'res_tech'}]},
+
+sur_puissant:{id:'sur_puissant',prog:70,etape:'Étape 3 — Circuit dédié',
+  q:'Les appareils puissants nécessitent un circuit dédié. En avez-vous un ?',
+  opts:[{ic:'✅',l:'Oui, c\'est une prise dédiée',n:'res_tech'},
+        {ic:'❌',l:'Non, l\'appareil est sur une prise ordinaire',n:'res_circuit_ded'}]},
+
+sur_connexion:{id:'sur_connexion',prog:70,etape:'Étape 3 — Test de débranchement',
+  q:'Débranchez l\'appareil et attendez 10 min. La prise refroidit-elle ?',
+  opts:[{ic:'✅',l:'Oui — froide après débranchement',n:'res_connexion'},
+        {ic:'❌',l:'Non — toujours chaude sans rien de branché',n:'res_tech'}]},
+
+/* ===== RÉSULTATS ===== */
+res_lum_ok:{id:'res_lum_ok',type:'result',prog:100,niv:'ok',
+  emoji:'✅',title:'Lumière rétablie !',sub:'Problème résolu avec succès',
+  steps:['Le disjoncteur a été remis correctement','La lumière est revenue normalement','Si le problème se répète, consultez un électricien'],
+  conseil:'Pour éviter que le Disjoncteur différentiel saute, ne branchez pas trop d\'appareils puissants en même temps.'},
+
+res_sbee:{id:'res_sbee',type:'result',prog:100,niv:'warn',
+  emoji:'📞',title:'Contacter la SBEE',sub:'Disjoncteur scellé — intervention SBEE requise',
+  steps:['Le disjoncteur SBEE est sous scellé — ne pas le forcer','Appelez la SBEE au : 21 31 20 00','Expliquez que votre disjoncteur principal est déclenché','Un agent SBEE interviendra'],
+  alert:'Ne jamais briser le scellé SBEE sans autorisation. Sanctions possibles.'},
+
+res_tech:{id:'res_tech',type:'result',prog:100,niv:'danger',
+  emoji:'🚨',title:'Intervention technicien requise',sub:'Problème nécessitant un professionnel',
+  steps:['Le problème dépasse ce qui peut être résolu seul','Coupez le disjoncteur principal par précaution','Contactez un technicien via le bouton ci-dessous','N\'essayez pas de réparer le câblage vous-même'],
+  alert:'Toute intervention sur le câblage fixe doit être faite par un professionnel certifié (normes ANRE Bénin).',
+  tech:true},
+
+res_amp_ok:{id:'res_amp_ok',type:'result',prog:100,niv:'ok',
+  emoji:'💡',title:'Ampoule remplacée avec succès !',sub:'Problème simple résolu',
+  steps:['L\'ampoule était grillée et a été remplacée','Choisissez des ampoules LED 220V/50Hz','Les LED durent 10x plus longtemps'],
+  conseil:'Au Bénin, choisissez des LED entre 7W et 15W selon la pièce. Économie garantie sur votre facture SBEE.'},
+
+res_cou_ok:{id:'res_cou_ok',type:'result',prog:100,niv:'ok',
+  emoji:'✅',title:'Courant rétabli !',sub:'Problème résolu',
+  steps:['Le disjoncteur a été remis correctement','Le courant est revenu','Rebranchez vos appareils progressivement'],
+  conseil:'Évitez de surcharger vos circuits. Répartissez les appareils puissants sur différents circuits.'},
+
+res_cou_surcharge:{id:'res_cou_surcharge',type:'result',prog:100,niv:'warn',
+  emoji:'⚠️',title:'Surcharge électrique',sub:'Un appareil consomme trop',
+  steps:['Un appareil cause une surcharge','Rebranchez-les un par un pour identifier le fautif','L\'appareil qui fait retomber le Disjoncteur différentiel est défaillant','Ne rebranchez pas cet appareil avant vérification'],
+  conseil:'Le réseau SBEE peut avoir des variations de tension. Un stabilisateur protège vos appareils.'},
+
+res_cou_appdef:{id:'res_cou_appdef',type:'result',prog:100,niv:'warn',
+  emoji:'⚠️',title:'Appareil défaillant identifié',sub:'DPN saute lors de l\'utilisation',
+  steps:['Identifiez l\'appareil qui cause le saut','Débranchez-le jusqu\'à réparation','Si aucun appareil n\'est en cause, l\'installation est à vérifier']},
+
+res_app_panne:{id:'res_app_panne',type:'result',prog:100,niv:'ok',
+  emoji:'🔧',title:'L\'appareil est en panne',sub:'La prise fonctionne correctement',
+  steps:['La prise est opérationnelle','L\'appareil est défaillant','Faites réparer ou remplacer votre appareil'],
+  conseil:'Avant de réparer un vieil appareil, comparez le coût de réparation au prix d\'un neuf.'},
+
+res_prise_brul:{id:'res_prise_brul',type:'result',prog:100,niv:'danger',
+  emoji:'🚨',title:'Prise endommagée — DANGER',sub:'Ne plus utiliser cette prise',
+  steps:['Coupez immédiatement le DPN correspondant au tableau','N\'utilisez JAMAIS cette prise','Contactez un électricien pour remplacement','Une prise brûlée peut causer un incendie'],
+  alert:'Une prise endommagée ne se répare pas — elle doit être remplacée par un professionnel.',tech:true},
+
+res_prise_tech:{id:'res_prise_tech',type:'result',prog:100,niv:'warn',
+  emoji:'⚠️',title:'Prise hors service — Technicien',sub:'La prise doit être remplacée',
+  steps:['Le circuit est actif mais la prise ne répond plus','Il s\'agit d\'une prise physiquement défaillante','Ne tentez pas de démonter la prise vous-même','Faites appel à un électricien'],tech:true},
+
+res_disj_app:{id:'res_disj_app',type:'result',prog:100,niv:'warn',
+  emoji:'🔧',title:'Appareil défaillant identifié',sub:'Le Disjoncteur différentiel tient sans cet appareil',
+  steps:['L\'appareil débranché en dernier cause le saut','Ne le rebranchez plus','Faites-le contrôler ou remplacer','Votre installation est probablement saine'],
+  conseil:'Un appareil qui fait sauter le Disjoncteur différentiel peut avoir un défaut d\'isolation dangereux.'},
+
+res_disj_surch:{id:'res_disj_surch',type:'result',prog:100,niv:'warn',
+  emoji:'⚠️',title:'Surcharge du circuit',sub:'Trop d\'appareils sur le même circuit',
+  steps:['Réduisez le nombre d\'appareils simultanément','Les appareils puissants nécessitent des circuits dédiés','Ne dépassez pas 16A / 3500W par circuit','Consultez un électricien pour ajouter des circuits']},
+
+res_sur_ok:{id:'res_sur_ok',type:'result',prog:100,niv:'ok',
+  emoji:'✅',title:'Surcharge de multiprise résolue',sub:'Trop d\'appareils sur une prise',
+  steps:['La chaleur était due à une surcharge','Ne branchez pas plus de 3500W sur une multiprise','Répartissez vos appareils','Utilisez une multiprise avec protection intégrée'],
+  conseil:'En saison chaude, l\'utilisation simultanée clim + fer + frigo dépasse souvent la capacité du circuit.'},
+
+res_circuit_ded:{id:'res_circuit_ded',type:'result',prog:100,niv:'warn',
+  emoji:'⚠️',title:'Circuit dédié nécessaire',sub:'Installation inadaptée',
+  steps:['Votre climatiseur nécessite un circuit dédié 16A','Câble 2.5mm² minimum requis','Cette installation est obligatoire (normes ANRE Bénin)','Appelez un électricien'],tech:true},
+
+res_connexion:{id:'res_connexion',type:'result',prog:100,niv:'warn',
+  emoji:'⚠️',title:'Connexion desserrée probable',sub:'Vérification recommandée',
+  steps:['La chaleur disparaît sans appareil — connexion suspecte','Ne réutilisez pas cette prise','Un électricien doit contrôler la connexion interne'],
+  alert:'Une connexion desserrée peut provoquer un incendie progressif.',tech:true}
+};
+</script>
+</body>
+</html>

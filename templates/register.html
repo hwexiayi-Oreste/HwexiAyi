@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HwexiAyi - Inscription</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { background-color: #000; color: #fff; font-family: Arial, sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .register-container { background: #1a1a1a; padding: 30px; border-radius: 12px; width: 100%; max-width: 400px; border: 1px solid #333; }
+        h2 { color: #f9c400; text-align: center; margin-bottom: 20px; }
+        .form-group { margin-bottom: 15px; position: relative; }
+        label { display: block; margin-bottom: 5px; color: #ccc; }
+        input { width: 100%; padding: 12px; border-radius: 6px; border: none; background: #333; color: #fff; box-sizing: border-box; }
+        .password-toggle { position: absolute; right: 10px; top: 38px; cursor: pointer; color: #f9c400; }
+        .btn-register { width: 100%; padding: 12px; border: none; border-radius: 6px; background: #2ecc71; color: #fff; font-weight: bold; font-size: 16px; cursor: pointer; margin-top: 10px; }
+        .btn-register:hover { background: #27ae60; }
+        .login-link { text-align: center; margin-top: 15px; font-size: 14px; }
+        .login-link a { color: #3498db; text-decoration: none; }
+        .error-message { color: #e74c3c; font-size: 13px; margin-top: 5px; display: none; }
+    </style>
+</head>
+<body>
+
+<div class="register-container">
+    <h2>Créer un compte</h2>
+    <form id="registerForm" action="/register" method="POST" onsubmit="return validateForm()">
+        <div class="form-group">
+            <label for="username">Nom d'utilisateur</label>
+            <input type="text" id="username" name="username" required placeholder="Ex: Wilfried">
+        </div>
+
+        <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" required placeholder="votre@email.com">
+        </div>
+
+        <div class="form-group">
+            <label for="password">Mot de passe</label>
+            <input type="password" id="password" name="password" required placeholder="••••••••">
+            <i class="fas fa-eye password-toggle" onclick="togglePassword('password')"></i>
+        </div>
+
+        <div class="form-group">
+            <label for="confirm_password">Confirmer le mot de passe</label>
+            <input type="password" id="confirm_password" name="confirm_password" required placeholder="••••••••">
+            <i class="fas fa-eye password-toggle" onclick="togglePassword('confirm_password')"></i>
+            <div id="passwordError" class="error-message">Les mots de passe ne correspondent pas.</div>
+        </div>
+
+        <button type="submit" class="btn-register">S'inscrire</button>
+    </form>
+
+    <div class="login-link">
+        Déjà un compte ? <a href="/login">Se connecter</a>
+    </div>
+</div>
+
+<script>
+    function togglePassword(id) {
+        const input = document.getElementById(id);
+        const icon = input.nextElementSibling;
+        if (input.type === "password") {
+            input.type = "text";
+            icon.classList.replace('fa-eye', 'fa-eye-slash');
+        } else {
+            input.type = "password";
+            icon.classList.replace('fa-eye-slash', 'fa-eye');
+        }
+    }
+
+    function validateForm() {
+        const pass = document.getElementById('password').value;
+        const confirm = document.getElementById('confirm_password').value;
+        const error = document.getElementById('passwordError');
+
+        if (pass !== confirm) {
+            error.style.display = 'block';
+            return false;
+        }
+        error.style.display = 'none';
+        return true;
+    }
+</script>
+
+</body>
+</html>

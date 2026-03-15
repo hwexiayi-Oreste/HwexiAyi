@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Dimensionnement solaire</title>
+
+<style>
+body{
+  background:#000;
+  color:#eee;
+  font-family:Arial, Helvetica, sans-serif;
+  padding:30px;
+}
+
+h1{
+  color:#f1c40f;
+  text-align:center;
+  margin-bottom:10px;
+}
+
+.subtitle{
+  text-align:center;
+  color:#aaa;
+  font-size:14px;
+  margin-bottom:30px;
+}
+
+.box{
+  background:#0d0d0d;
+  border-radius:12px;
+  padding:22px;
+  margin-bottom:25px;
+}
+
+.box h2{
+  color:#2ecc71;
+  margin-bottom:15px;
+  font-size:18px;
+}
+
+.row{
+  display:flex;
+  justify-content:space-between;
+  margin:10px 0;
+  border-bottom:1px solid #1f1f1f;
+  padding-bottom:6px;
+}
+
+.label{
+  color:#999;
+  font-size:14px;
+}
+
+.value{
+  font-size:18px;
+  font-weight:bold;
+  color:#f1c40f;
+}
+
+.note{
+  font-size:13px;
+  color:#ccc;
+  margin-top:10px;
+}
+
+.actions{
+  margin-top:35px;
+  display:flex;
+  gap:15px;
+  justify-content:center;
+  flex-wrap:wrap;
+}
+
+.btn{
+  padding:14px 22px;
+  border-radius:8px;
+  text-decoration:none;
+  font-weight:bold;
+  min-width:220px;
+  text-align:center;
+}
+
+.btn-green{
+  background:#2ecc71;
+  color:#000;
+}
+
+.btn-yellow{
+  background:#f1c40f;
+  color:#000;
+}
+
+.btn-outline{
+  border:2px solid #2ecc71;
+  color:#2ecc71;
+}
+
+/* Message d'erreur */
+.error-box{
+  background:rgba(231, 76, 60, 0.1);
+  border:1px solid rgba(231, 76, 60, 0.3);
+  border-radius:12px;
+  padding:30px;
+  text-align:center;
+  margin-bottom:30px;
+}
+
+.error-box h2{
+  color:#e74c3c;
+  margin-bottom:15px;
+}
+
+.error-box p{
+  color:#ccc;
+  margin-bottom:20px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Dimensionnement solaire</h1>
+<p class="subtitle">
+Estimation réaliste pour l'Afrique de l'Ouest
+</p>
+
+{% if erreur %}
+<!-- ========================= -->
+<!-- MESSAGE D'ERREUR -->
+<!-- ========================= -->
+<div class="error-box">
+  <h2>⚠️ Données manquantes</h2>
+  <p>{{ erreur }}</p>
+  <a href="/appareils" class="btn btn-green">Calculer ma consommation</a>
+</div>
+
+{% else %}
+<!-- ========================= -->
+<!-- CONSOMMATION -->
+<!-- ========================= -->
+<div class="box">
+<h2>🔌 Consommation de base</h2>
+
+<div class="row">
+  <span class="label">Consommation journalière</span>
+  <span class="value">{{ conso_jour }} kWh / jour</span>
+</div>
+
+<div class="row">
+  <span class="label">Consommation mensuelle estimée</span>
+  <span class="value">{{ (conso_jour * 30)|round(2) }} kWh</span>
+</div>
+
+<p class="note">
+Calcul basé sur votre usage réel déclaré.
+</p>
+</div>
+
+<!-- ========================= -->
+<!-- PANNEAUX SOLAIRES -->
+<!-- ========================= -->
+<div class="box">
+<h2>☀️ Panneaux solaires</h2>
+
+<div class="row">
+  <span class="label">Puissance solaire nécessaire</span>
+  <span class="value">{{ puissance_totale }} kWc</span>
+</div>
+
+<div class="row">
+  <span class="label">Panneaux recommandés</span>
+  <span class="value">{{ panneaux }} panneaux de 550 W</span>
+</div>
+
+<p class="note">
+Hypothèse : 5 heures solaires efficaces / jour avec 30% de pertes (Bénin, Togo, Nigeria).
+</p>
+</div>
+
+<!-- ========================= -->
+<!-- BATTERIES -->
+<!-- ========================= -->
+<div class="box">
+<h2>🔋 Batteries</h2>
+
+<div class="row">
+  <span class="label">Capacité minimale</span>
+  <span class="value">{{ batterie_min }} kWh</span>
+</div>
+
+<div class="row">
+  <span class="label">Capacité recommandée</span>
+  <span class="value">{{ batterie_max }} kWh</span>
+</div>
+
+<p class="note">
+Autonomie ≈ 1 à 1.3 jour (réaliste pour usage domestique africain).
+</p>
+</div>
+
+<!-- ========================= -->
+<!-- ONDULEUR -->
+<!-- ========================= -->
+<div class="box">
+<h2>⚙️ Onduleur</h2>
+
+<div class="row">
+  <span class="label">Puissance recommandée</span>
+  <span class="value">{{ onduleur }} kVA</span>
+</div>
+
+<p class="note">
+À ajuster selon les appareils utilisés simultanément
+(frigo, TV, congélateur, pompes, etc.).
+</p>
+</div>
+
+<!-- ========================= -->
+<!-- CONSEIL -->
+<!-- ========================= -->
+<div class="box">
+<h2>🧠 Conseil HwexiAyi</h2>
+
+<p>
+Ce dimensionnement est <strong>techniquement crédible</strong> et
+<strong>adapté aux réalités africaines</strong>.
+Pour un investissement sécurisé, une visite technique est recommandée.
+</p>
+</div>
+
+<!-- ========================= -->
+<!-- ACTIONS -->
+<!-- ========================= -->
+<div class="actions">
+<a href="/optimisation" class="btn btn-green">
+⚡ Optimiser ma consommation
+</a>
+
+<a href="/facture" class="btn btn-yellow">
+💰 Voir la facture SBEE
+</a>
+
+<a href="/resultat" class="btn btn-outline">
+⬅️ Retour aux résultats
+</a>
+</div>
+
+{% endif %}
+
+</body>
+</html>

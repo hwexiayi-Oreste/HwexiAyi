@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>HwexiAyi – Type d'utilisation</title>
+
+<style>
+body{
+  margin:0;
+  background:#000;
+  color:#fff;
+  font-family:Arial, Helvetica, sans-serif;
+}
+
+.container{
+  max-width:900px;
+  margin:60px auto;
+  padding:20px;
+  text-align:center;
+}
+
+h1{
+  color:#f9c400;
+  margin-bottom:10px;
+}
+
+.conseil{
+  color:#ccc;
+  font-size:15px;
+  margin-bottom:40px;
+  line-height:1.6;
+}
+
+.choices{
+  display:flex;
+  justify-content:center;
+  gap:30px;
+  margin-bottom:30px;
+}
+
+.card{
+  width:240px;
+  padding:25px;
+  border-radius:16px;
+  background:linear-gradient(145deg,#111,#1a1a1a);
+  box-shadow:0 8px 18px rgba(0,0,0,0.6);
+  cursor:pointer;
+  transition:transform 0.3s, box-shadow 0.3s;
+}
+
+.card:hover{
+  transform:translateY(-6px);
+  box-shadow:0 14px 30px rgba(0,0,0,0.8);
+}
+
+.card h2{
+  color:#2ecc71;
+  margin-bottom:10px;
+}
+
+.card p{
+  font-size:14px;
+  color:#ddd;
+}
+
+.bottom{
+  display:flex;
+  justify-content:center;
+  margin-top:20px;
+}
+
+.card a{
+  text-decoration:none;
+  color:inherit;
+  display:block;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <h1>Choisissez le type d'utilisation</h1>
+
+  <p class="conseil">
+      Ce choix est essentiel pour un calcul fiable de votre consommation électrique.
+      <br>
+      Chaque type d'utilisation correspond à des appareils et des habitudes différentes.
+      <br><br>
+      💡 <strong>Conseil :</strong> en cas de doute, un technicien HwexiAyi peut relever
+      les puissances réelles de vos appareils.
+  </p>
+
+  <div class="choices">
+
+      <div class="card" onclick="location.href='/appareils'">
+          <h2>🏠 Domestique</h2>
+          <p>
+              Maison, appartement, chambre.<br>
+              Lampes, téléviseurs, réfrigérateur,
+              ventilateurs, climatiseurs…
+          </p>
+      </div>
+
+      <div class="card" onclick="location.href='/appareils'">
+          <h2>🏪 Boutique</h2>
+          <p>
+              Magasin, bar, atelier, salon.<br>
+              Congélateurs, vitrines,
+              machines, éclairage commercial…
+          </p>
+      </div>
+
+  </div>
+
+  <div class="bottom">
+      <div class="card" onclick="location.href='/appareils'">
+          <h2>🏢 Entreprise</h2>
+          <p>
+              Bureau, PME, industrie.<br>
+              Ordinateurs, serveurs,
+              machines, climatisation…
+          </p>
+      </div>
+  </div>
+
+</div>
+
+</body>
+</html>
