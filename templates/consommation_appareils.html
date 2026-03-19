@@ -1,80 +1,290 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8">
-<title>HwexiAyi – Calculateur Précis</title>
-<style>
-    body{ background:#000; color:#fff; font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding:20px; line-height: 1.5; }
-    .container{ max-width:1100px; margin:auto; }
-    h1{ text-align:center; color:#f5c400; text-transform: uppercase; letter-spacing: 2px; }
-    
-    .card-input{ background:#111; padding:25px; border-radius:15px; border:1px solid #333; margin-bottom:30px; }
-    .row{ display:grid; grid-template-columns: 2fr 1fr 1fr 0.8fr 0.8fr; gap:10px; margin-bottom:20px; align-items: end; }
-    
-    label{ display:block; font-size:11px; color:#aaa; margin-bottom:5px; text-transform: uppercase; }
-    select, input{ width:100%; padding:10px; border-radius:8px; border:1px solid #444; background:#222; color:#fff; box-sizing: border-box; font-size:13px; }
-    select:focus, input:focus{ border-color:#2ecc71; outline:none; }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HwexiAyi - Calculateur Précis</title>
+    <style>
+        body {
+            background: #000;
+            color: #fff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px;
+            line-height: 1.5;
+        }
 
-    .btn-add{ background:#2ecc71; color:#000; font-weight:bold; border:none; padding:12px; width:100%; border-radius:8px; cursor:pointer; transition: 0.3s; font-size:14px; }
-    .btn-add:hover{ background:#27ae60; transform: scale(1.01); }
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
 
-    table{ width:100%; border-collapse:collapse; margin-top:30px; background:#0d0d0d; border-radius:10px; overflow:hidden; }
-    th{ background:#1a1a1a; color:#f5c400; padding:12px; text-align:left; border-bottom:2px solid #333; font-size:12px; }
-    td{ padding:12px; border-bottom:1px solid #222; font-size:13px; }
-    
-    .delete-btn{ background:#e74c3c; color:#fff; border:none; padding:6px 10px; border-radius:5px; cursor:pointer; font-size:12px; }
-    .hidden{ display:none; }
+        h1 {
+            text-align: center;
+            color: #f5c400;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: clamp(16px, 4vw, 28px);
+        }
 
-    .footer-action{ text-align:center; margin-top:40px; padding:20px; background:rgba(245, 196, 0, 0.05); border-radius:15px; }
-    .btn-calc{ background:#f5c400; color:#000; font-size:20px; font-weight:bold; border:none; padding:20px 60px; border-radius:50px; cursor:pointer; box-shadow: 0 4px 15px rgba(245,196,0,0.3); }
-    
-    .time-hint{ font-size:10px; color:#666; margin-top:3px; }
-</style>
+        .card-input {
+            background: #111;
+            padding: 25px;
+            border-radius: 15px;
+            border: 1px solid #333;
+            margin-bottom: 30px;
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 0.8fr 0.8fr;
+            gap: 10px;
+            margin-bottom: 20px;
+            align-items: end;
+        }
+
+        @media (max-width: 768px) {
+            .row {
+                grid-template-columns: 1fr 1fr;
+            }
+            .row > div:first-child {
+                grid-column: 1 / -1;
+            }
+        }
+
+        label {
+            display: block;
+            font-size: 11px;
+            color: #aaa;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        select, input[type="text"], input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #444;
+            background: #222;
+            color: #fff;
+            box-sizing: border-box;
+            font-size: 13px;
+            -moz-appearance: textfield;
+        }
+
+        /* Masquer les flèches natives sur tous navigateurs */
+        input[type="number"]::-webkit-outer-spin-button,
+        input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        select:focus, input:focus {
+            border-color: #2ecc71;
+            outline: none;
+        }
+
+        /* ===== CHAMP AVEC BOUTONS +/- ===== */
+        .num-wrap {
+            display: flex;
+            align-items: center;
+            gap: 0;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #444;
+            background: #222;
+        }
+
+        .num-wrap input[type="number"] {
+            border: none;
+            border-radius: 0;
+            text-align: center;
+            flex: 1;
+            min-width: 0;
+            background: #222;
+            font-size: 14px;
+            font-weight: bold;
+            padding: 10px 4px;
+        }
+
+        .num-btn {
+            background: #333;
+            color: #f5c400;
+            border: none;
+            width: 38px;
+            min-width: 38px;
+            height: 42px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+            user-select: none;
+            flex-shrink: 0;
+        }
+
+        .num-btn:hover, .num-btn:active {
+            background: #f5c400;
+            color: #000;
+        }
+
+        .num-btn.minus { border-right: 1px solid #444; }
+        .num-btn.plus  { border-left: 1px solid #444; }
+
+        .btn-add {
+            background: #2ecc71;
+            color: #000;
+            font-weight: bold;
+            border: none;
+            padding: 12px;
+            width: 100%;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 14px;
+        }
+
+        .btn-add:hover { background: #27ae60; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 30px;
+            background: #0d0d0d;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        th {
+            background: #1a1a1a;
+            color: #f5c400;
+            padding: 12px;
+            text-align: left;
+            border-bottom: 2px solid #333;
+            font-size: 12px;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #222;
+            font-size: 13px;
+        }
+
+        @media (max-width: 600px) {
+            th, td { padding: 8px 6px; font-size: 11px; }
+        }
+
+        .delete-btn {
+            background: #e74c3c;
+            color: #fff;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .hidden { display: none; }
+
+        .footer-action {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            background: rgba(245, 196, 0, 0.05);
+            border-radius: 15px;
+        }
+
+        .btn-calc {
+            background: #f5c400;
+            color: #000;
+            font-size: clamp(14px, 4vw, 20px);
+            font-weight: bold;
+            border: none;
+            padding: 18px 40px;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(245, 196, 0, 0.3);
+        }
+
+        .time-hint {
+            font-size: 10px;
+            color: #666;
+            margin-top: 3px;
+        }
+    </style>
 </head>
 <body>
-
 <div class="container">
-    <h1>Détail de vos équipements</h1>
+    <h1>Detail de vos equipements</h1>
 
     <div class="card-input">
         <div class="row">
+
+            <!-- Appareil -->
             <div>
                 <label>Appareil</label>
-                <select id="appareil" onchange="MAJ_Puissance()">
-                    </select>
+                <select id="appareil" onchange="MAJ_Puissance()"></select>
             </div>
+
+            <!-- Nom personnalise -->
             <div id="div_autre" class="hidden">
-                <label>Nom personnalisé</label>
+                <label>Nom personnalise</label>
                 <input type="text" id="autre_nom" placeholder="Ex: Pompe piscine">
             </div>
+
+            <!-- Puissance -->
             <div>
                 <label>Puissance (Watts)</label>
-                <input type="number" id="puissance" placeholder="0">
+                <div class="num-wrap">
+                    <button class="num-btn minus" onclick="decrement('puissance', 1, 0)">−</button>
+                    <input type="number" id="puissance" value="0" min="0">
+                    <button class="num-btn plus"  onclick="increment('puissance', 1)">+</button>
+                </div>
             </div>
+
+            <!-- Nombre -->
             <div>
                 <label>Nombre</label>
-                <input type="number" id="nombre" value="1" min="1">
+                <div class="num-wrap">
+                    <button class="num-btn minus" onclick="decrement('nombre', 1, 1)">−</button>
+                    <input type="number" id="nombre" value="1" min="1">
+                    <button class="num-btn plus"  onclick="increment('nombre', 1)">+</button>
+                </div>
             </div>
+
+            <!-- Heures -->
             <div>
                 <label>Heures/Jour</label>
-                <input type="number" id="heures" value="0" min="0" max="24">
+                <div class="num-wrap">
+                    <button class="num-btn minus" onclick="decrement('heures', 1, 0)">−</button>
+                    <input type="number" id="heures" value="0" min="0" max="24">
+                    <button class="num-btn plus"  onclick="increment('heures', 1, 24)">+</button>
+                </div>
                 <div class="time-hint">ex: 2h30 = 2h + 30min</div>
             </div>
+
+            <!-- Minutes -->
             <div>
                 <label>Minutes/Jour</label>
-                <input type="number" id="minutes" value="0" min="0" max="59">
+                <div class="num-wrap">
+                    <button class="num-btn minus" onclick="decrement('minutes', 5, 0)">−</button>
+                    <input type="number" id="minutes" value="0" min="0" max="59">
+                    <button class="num-btn plus"  onclick="increment('minutes', 5, 59)">+</button>
+                </div>
                 <div class="time-hint">pour fer, mixeur...</div>
             </div>
+
         </div>
-        <button class="btn-add" onclick="AjouterAuTableau()">✚ AJOUTER À LA LISTE</button>
+        <button class="btn-add" onclick="AjouterAuTableau()">+ AJOUTER A LA LISTE</button>
     </div>
 
     <table>
         <thead>
             <tr>
-                <th>Équipement</th>
+                <th>Equipement</th>
                 <th>Puissance</th>
-                <th>Qté</th>
+                <th>Qte</th>
                 <th>Temps/Jour</th>
                 <th>Conso/Jour</th>
                 <th>Action</th>
@@ -84,177 +294,330 @@
     </table>
 
     <div class="footer-action">
-        <button type="button" class="btn-calc" onclick="Soumettre()">🚀 CALCULER MON BILAN</button>
+        <button type="button" class="btn-calc" onclick="Soumettre()">CALCULER MON BILAN</button>
     </div>
 </div>
 
 <script>
-const params = new URLSearchParams(window.location.search);
-const categorie = params.get('type') || 'domestique';
+    const params = new URLSearchParams(window.location.search);
+    const categorie = params.get('type') || 'domestique';
 
-const DATA_APPAREILS = {
-    domestique: [
-        ["--- ÉCLAIRAGE ---", 0],
-        ["Ampoule LED Standard", 9], ["Ampoule LED Puissante", 15], ["Projecteur LED Jardin", 50], ["Réglette Néon Cuisine", 36], ["Lampe Bureau LED", 12], ["Lustre/Suspension LED", 40], ["Applique Murale", 25],
-        ["--- FROID & CUISSON ---", 0],
-        ["Réfrigérateur Top (Petit)", 80], ["Réfrigérateur Combiné (Moyen)", 200], ["Réfrigérateur Side-by-Side", 400], ["Congélateur Coffre", 350], ["Congélateur Armoire", 300], ["Micro-ondes", 1000], ["Four Électrique", 2500], ["Bouilloire Électrique", 2000], ["Cafetière", 800], ["Grille-pain", 1200], ["Plaque Induction (1 foyer)", 1500], ["Plaque Vitrocéramique", 2000], ["Hotte Aspirante", 150], ["Cuiseur à riz", 600], ["Machine à pain", 550], ["Blender/Mixeur", 300], ["Presse-agrumes", 100],
-        ["--- CONFORT ---", 0],
-        ["Ventilateur Plafond", 80], ["Ventilateur sur Pied", 60], ["Ventilateur Bureau", 40], ["Climatiseur 1 CV (9000 BTU)", 900], ["Climatiseur 1.5 CV", 1300], ["Climatiseur 2 CV", 1800], ["Fer à repasser", 1200], ["Centrale Vapeur", 2200], ["Aspirateur", 1400], ["Chauffe-eau 50L", 1500], ["Chauffe-eau 100L", 2000], ["Chauffe-eau Instantané", 4500], ["Sèche-cheveux", 1800], ["Radiateur Électrique", 2000], ["Ventilateur Chauffant", 2000],
-        ["--- MULTIMÉDIA ---", 0],
-        ["Téléviseur LED 32-43''", 80], ["Téléviseur LED 50-65''", 150], ["Téléviseur OLED", 200], ["Décodeur / Box TV", 20], ["Home Cinéma", 150], ["Ordinateur Portable", 65], ["Ordinateur Bureau", 300], ["Écran PC 24''", 25], ["Écran PC 27''+", 40], ["Imprimante Jet d'encre", 15], ["Imprimante Laser", 400], ["Routeur WiFi", 10], ["NAS/Stockage", 60], ["Chargeur Smartphone", 5], ["Chargeur Tablette", 12], ["Console de Jeu", 150], ["Enceinte Bluetooth", 20],
-        ["--- GROS ÉLECTROMÉNAGER ---", 0],
-        ["Lave-linge (Standard)", 500], ["Lave-linge Frontal", 2000], ["Sèche-linge", 2500], ["Lave-vaisselle", 1800], ["Aspirateur Robot", 30], ["Machine à coudre", 70],
-        ["--- EXTÉRIEUR ---", 0],
-        ["Tondeuse Électrique", 1500], ["Taille-haie", 600], ["Nettoyeur Haute Pression", 1400], ["Pompe Piscine", 800], ["Éclairage Jardin LED", 50], ["Motorisation Portail", 300],
-        ["AUTRE APPAREIL...", 0]
-    ],
-    boutique: [
-        ["--- ÉCLAIRAGE PRO ---", 0],
-        ["Spot LED Vitrine", 30], ["Enseigne Lumineuse LED", 150], ["Projecteur Façade", 100], ["Ruban LED Décoration", 15], ["Néon LED Intérieur", 40], ["Spot Plafond Orientable", 35],
-        ["--- FROID COMMERCIAL ---", 0],
-        ["Vitrine Boissons", 450], ["Vitrine Pâtisserie", 500], ["Congélateur Vitré (Glaces)", 600], ["Armoire Positive Pro", 700], ["Armoire Négative Pro", 800], ["Îlot Frigorifique", 1200], ["Chambre Froide Positive", 2500], ["Chambre Froide Négative", 3500], ["Machine à Glaçons", 1000], ["Machine à Glaces Italienne", 2000],
-        ["--- ÉQUIPEMENT MÉTIER ---", 0],
-        ["Machine à Café (1 groupe)", 1500], ["Machine à Café (2 groupes)", 3000], ["Moulin à café", 400], ["Friteuse Électrique Simple", 3000], ["Friteuse Double Bac", 6000], ["Plancha Électrique", 4500], ["Grill Panini Pro", 2200], ["Four à Pizza Électrique", 6000], ["Hot-Dog Électrique", 1500], ["Crêpière Pro", 3000], ["Gaufrier Pro", 2000], ["Machine à Popcorn", 1500], ["Machine à Barbe à Papa", 1200], ["Blender Pro", 1500], ["Mixeur Plongeant Pro", 600], ["Balance Commerciale", 10], ["Caisse / TPE", 60], ["Tiroir Caisse", 20], ["Lecteur Code-barres", 5], ["Écran Tactile Caisse", 150],
-        ["--- CONFORT CLIENT ---", 0],
-        ["Système Sonorisation", 200], ["Téléviseur Publicitaire", 150], ["Diffuseur Parfum", 15], ["Purificateur d'Air", 80], ["Ventilateur Colonne", 70], ["Climatiseur Mobile Pro", 2500],
-        ["--- SÉCURITÉ ---", 0],
-        ["Caméra Surveillance", 15], ["DVR / NVR", 80], ["Détecteur Incendie", 5], ["Alarme Porte", 10], ["Éclairage Sécurité", 20],
-        ["AUTRE APPAREIL...", 0]
-    ],
-    entreprise: [
-        ["--- BUREAUTIQUE ---", 0],
-        ["Ordinateur Fixe + Écran", 250], ["Ordinateur Portable Pro", 90], ["Écran PC 24''", 25], ["Écran PC 27''+", 40], ["Station d'Accueil", 60], ["Photocopieuse Multifonction", 800], ["Imprimante Laser Couleur", 400], ["Imprimante Laser N&B", 300], ["Scanner Pro", 50], ["Télécopieur", 80], ["Téléphone IP", 10], ["Standard Téléphonique", 100], ["Vidéoprojecteur", 300], ["Écran Interactif", 400], ["Tablette Graphique", 30], ["Shredder (Destructeur)", 200], ["Lampe Bureau LED", 12], ["Onduleur (UPS)", 80],
-        ["--- SERVEURS & RÉSEAU ---", 0],
-        ["Serveur Rack (Petit)", 500], ["Serveur Rack (Moyen)", 800], ["Serveur Rack (Grand)", 1500], ["Baie de Stockage NAS", 200], ["Switch Réseau 24 ports", 50], ["Switch Réseau 48 ports", 100], ["Routeur Entreprise", 80], ["Firewall", 150], ["Baie Câblage", 100], ["Point d'Accès WiFi", 15], ["Répéteur WiFi", 10],
-        ["--- CONFORT PRO ---", 0],
-        ["Climatiseur Split 2.5 CV", 2200], ["Climatiseur Cassette 3 CV", 2800], ["Climatiseur Cassette 5 CV", 4500], ["Climatiseur Armoire 5 CV", 4500], ["Climatiseur Armoire 10 CV", 8000], ["Ventilation Mécanique", 500], ["Fontaine à eau", 400], ["Distributeur Café Entreprise", 1500], ["Réfrigérateur Entreprise", 300], ["Micro-ondes Pro", 1200],
-        ["--- SALLE DE RÉUNION ---", 0],
-        ["Vidéoconférence", 200], ["Microphone Conférence", 15], ["Tableau Interactif", 300], ["Écran Tactile 86''", 600], ["Système Visioconférence", 400],
-        ["--- ATELIER / USINE ---", 0],
-        ["Compresseur d'air", 2200], ["Poste à souder Arc", 4000], ["Poste à souder TIG", 6000], ["Poste à souder MIG", 5000], ["Perceuse à colonne", 1000], ["Perceuse d'établi", 750], ["Meuleuse d'angle", 2000], ["Scie Circulaire", 1800], ["Scie Sauteuse", 700], ["Ponceuse", 600], ["Défonceuse", 1200], ["Toupie", 1500], ["Rabot Électrique", 900], ["Scie à Ruban", 1500], ["Ascenseur (Moyenne)", 6000], ["Monte-charge", 4000], ["Pont Roulant", 8000], ["Convoyeur", 2000], ["Machine Industrielle (Moyenne)", 10000], ["Four Industriel", 15000], ["Étuve Industrielle", 8000], ["Presse Hydraulique", 5000],
-        ["--- ÉCLAIRAGE INDUSTRIEL ---", 0],
-        ["Projecteur LED Haute Baie 100W", 100], ["Projecteur LED Haute Baie 200W", 200], ["Réglette LED Étanche", 50], ["Éclairage de Sécurité", 20], ["Signalisation Lumineuse", 15],
-        ["AUTRE APPAREIL...", 0]
-    ]
-};
+    const DATA_APPAREILS = {
+        domestique: [
+            ["--- ECLAIRAGE ---", 0],
+            ["Ampoule LED Standard", 9],
+            ["Ampoule LED Puissante", 15],
+            ["Projecteur LED Jardin", 50],
+            ["Reglette Neon Cuisine", 36],
+            ["Lampe Bureau LED", 12],
+            ["Lustre/Suspension LED", 40],
+            ["Applique Murale", 25],
+            ["--- FROID & CUISSON ---", 0],
+            ["Refrigerateur Top (Petit)", 80],
+            ["Refrigerateur Combine (Moyen)", 200],
+            ["Refrigerateur Side-by-Side", 400],
+            ["Congelateur Coffre", 350],
+            ["Congelateur Armoire", 300],
+            ["Micro-ondes", 1000],
+            ["Four Electrique", 2500],
+            ["Bouilloire Electrique", 2000],
+            ["Cafetiere", 800],
+            ["Grille-pain", 1200],
+            ["Plaque Induction (1 foyer)", 1500],
+            ["Plaque Vitroceramique", 2000],
+            ["Hotte Aspirante", 150],
+            ["Cuiseur a riz", 600],
+            ["Machine a pain", 550],
+            ["Blender/Mixeur", 300],
+            ["Presse-agrumes", 100],
+            ["--- CONFORT ---", 0],
+            ["Ventilateur Plafond", 80],
+            ["Ventilateur sur Pied", 60],
+            ["Ventilateur Bureau", 40],
+            ["Climatiseur 1 CV (9000 BTU)", 900],
+            ["Climatiseur 1.5 CV", 1300],
+            ["Climatiseur 2 CV", 1800],
+            ["Fer a repasser", 1200],
+            ["Centrale Vapeur", 2200],
+            ["Aspirateur", 1400],
+            ["Chauffe-eau 50L", 1500],
+            ["Chauffe-eau 100L", 2000],
+            ["Chauffe-eau Instantane", 4500],
+            ["Seche-cheveux", 1800],
+            ["Radiateur Electrique", 2000],
+            ["Ventilateur Chauffant", 2000],
+            ["--- MULTIMEDIA ---", 0],
+            ["Televiseur LED 32-43''", 80],
+            ["Televiseur LED 50-65''", 150],
+            ["Televiseur OLED", 200],
+            ["Decodeur / Box TV", 20],
+            ["Home Cinema", 150],
+            ["Ordinateur Portable", 65],
+            ["Ordinateur Bureau", 300],
+            ["Ecran PC 24''", 25],
+            ["Ecran PC 27''+", 40],
+            ["Imprimante Jet d'encre", 15],
+            ["Imprimante Laser", 400],
+            ["Routeur WiFi", 10],
+            ["NAS/Stockage", 60],
+            ["Chargeur Smartphone", 5],
+            ["Chargeur Tablette", 12],
+            ["Console de Jeu", 150],
+            ["Enceinte Bluetooth", 20],
+            ["--- GROS ELECTROMENAGER ---", 0],
+            ["Lave-linge (Standard)", 500],
+            ["Lave-linge Frontal", 2000],
+            ["Seche-linge", 2500],
+            ["Lave-vaisselle", 1800],
+            ["Aspirateur Robot", 30],
+            ["Machine a coudre", 70],
+            ["--- EXTERIEUR ---", 0],
+            ["Tondeuse Electrique", 1500],
+            ["Taille-haie", 600],
+            ["Nettoyeur Haute Pression", 1400],
+            ["Pompe Piscine", 800],
+            ["Eclairage Jardin LED", 50],
+            ["Motorisation Portail", 300],
+            ["AUTRE APPAREIL...", 0]
+        ],
+        boutique: [
+            ["--- ECLAIRAGE PRO ---", 0],
+            ["Spot LED Vitrine", 30],
+            ["Enseigne Lumineuse LED", 150],
+            ["Projecteur Facade", 100],
+            ["Ruban LED Decoration", 15],
+            ["Neon LED Interieur", 40],
+            ["Spot Plafond Orientable", 35],
+            ["--- FROID COMMERCIAL ---", 0],
+            ["Vitrine Boissons", 450],
+            ["Vitrine Patisserie", 500],
+            ["Congelateur Vitre (Glaces)", 600],
+            ["Armoire Positive Pro", 700],
+            ["Armoire Negative Pro", 800],
+            ["Ilot Frigorifique", 1200],
+            ["Chambre Froide Positive", 2500],
+            ["Chambre Froide Negative", 3500],
+            ["Machine a Glacons", 1000],
+            ["Machine a Glaces Italienne", 2000],
+            ["--- EQUIPEMENT METIER ---", 0],
+            ["Machine a Cafe (1 groupe)", 1500],
+            ["Machine a Cafe (2 groupes)", 3000],
+            ["Moulin a cafe", 400],
+            ["Friteuse Electrique Simple", 3000],
+            ["Friteuse Double Bac", 6000],
+            ["Plancha Electrique", 4500],
+            ["Grill Panini Pro", 2200],
+            ["Four a Pizza Electrique", 6000],
+            ["Hot-Dog Electrique", 1500],
+            ["Crepiere Pro", 3000],
+            ["Gaufrier Pro", 2000],
+            ["Machine a Popcorn", 1500],
+            ["Machine a Barbe a Papa", 1200],
+            ["Blender Pro", 1500],
+            ["Mixeur Plongeant Pro", 600],
+            ["Balance Commerciale", 10],
+            ["Caisse / TPE", 60],
+            ["Tiroir Caisse", 20],
+            ["Lecteur Code-barres", 5],
+            ["Ecran Tactile Caisse", 150],
+            ["--- CONFORT CLIENT ---", 0],
+            ["Systeme Sonorisation", 200],
+            ["Televiseur Publicitaire", 150],
+            ["Diffuseur Parfum", 15],
+            ["Purificateur d'Air", 80],
+            ["Ventilateur Colonne", 70],
+            ["Climatiseur Mobile Pro", 2500],
+            ["--- SECURITE ---", 0],
+            ["Camera Surveillance", 15],
+            ["DVR / NVR", 80],
+            ["Detecteur Incendie", 5],
+            ["Alarme Porte", 10],
+            ["Eclairage Securite", 20],
+            ["AUTRE APPAREIL...", 0]
+        ],
+        entreprise: [
+            ["--- BUREAUTIQUE ---", 0],
+            ["Ordinateur Fixe + Ecran", 250],
+            ["Ordinateur Portable Pro", 90],
+            ["Ecran PC 24''", 25],
+            ["Ecran PC 27''+", 40],
+            ["Station d'Accueil", 60],
+            ["Photocopieuse Multifonction", 800],
+            ["Imprimante Laser Couleur", 400],
+            ["Imprimante Laser N&B", 300],
+            ["Scanner Pro", 50],
+            ["Telecopieur", 80],
+            ["Telephone IP", 10],
+            ["Standard Telephonique", 100],
+            ["Videoprojecteur", 300],
+            ["Ecran Interactif", 400],
+            ["Tablette Graphique", 30],
+            ["Shredder (Destructeur)", 200],
+            ["Lampe Bureau LED", 12],
+            ["Onduleur (UPS)", 80],
+            ["--- SERVEURS & RESEAU ---", 0],
+            ["Serveur Rack (Petit)", 500],
+            ["Serveur Rack (Moyen)", 800],
+            ["Serveur Rack (Grand)", 1500],
+            ["Baie de Stockage NAS", 200],
+            ["Switch Reseau 24 ports", 50],
+            ["Switch Reseau 48 ports", 100],
+            ["Routeur Entreprise", 80],
+            ["Firewall", 150],
+            ["Baie Cablage", 100],
+            ["Point d'Acces WiFi", 15],
+            ["Repeteur WiFi", 10],
+            ["--- CONFORT PRO ---", 0],
+            ["Climatiseur Split 2.5 CV", 2200],
+            ["Climatiseur Cassette 3 CV", 2800],
+            ["Climatiseur Cassette 5 CV", 4500],
+            ["Climatiseur Armoire 5 CV", 4500],
+            ["Climatiseur Armoire 10 CV", 8000],
+            ["Ventilation Mecanique", 500],
+            ["Fontaine a eau", 400],
+            ["Distributeur Cafe Entreprise", 1500],
+            ["Refrigerateur Entreprise", 300],
+            ["Micro-ondes Pro", 1200],
+            ["--- SALLE DE REUNION ---", 0],
+            ["Videoconference", 200],
+            ["Microphone Conference", 15],
+            ["Tableau Interactif", 300],
+            ["Ecran Tactile 86''", 600],
+            ["Systeme Visioconference", 400],
+            ["--- ATELIER / USINE ---", 0],
+            ["Compresseur d'air", 2200],
+            ["Poste a souder Arc", 4000],
+            ["Poste a souder TIG", 6000],
+            ["Poste a souder MIG", 5000],
+            ["Perceuse a colonne", 1000],
+            ["Perceuse d'etabli", 750],
+            ["Meuleuse d'angle", 2000],
+            ["Scie Circulaire", 1800],
+            ["Scie Sauteuse", 700],
+            ["Ponceuse", 600],
+            ["Defonceuse", 1200],
+            ["Toupie", 1500],
+            ["Rabot Electrique", 900],
+            ["Scie a Ruban", 1500],
+            ["Ascenseur (Moyenne)", 6000],
+            ["Monte-charge", 4000],
+            ["Pont Roulant", 8000],
+            ["Convoyeur", 2000],
+            ["Machine Industrielle (Moyenne)", 10000],
+            ["Four Industriel", 15000],
+            ["Etuve Industrielle", 8000],
+            ["Presse Hydraulique", 5000],
+            ["--- ECLAIRAGE INDUSTRIEL ---", 0],
+            ["Projecteur LED Haute Baie 100W", 100],
+            ["Projecteur LED Haute Baie 200W", 200],
+            ["Reglette LED Etanche", 50],
+            ["Eclairage de Securite", 20],
+            ["Signalisation Lumineuse", 15],
+            ["AUTRE APPAREIL...", 0]
+        ]
+    };
 
-const select = document.getElementById("appareil");
-let inventaire = [];
+    const select = document.getElementById("appareil");
+    let inventaire = [];
 
-DATA_APPAREILS[categorie].forEach(item => {
-    let opt = document.createElement("option");
-    opt.value = item[0];
-    opt.dataset.p = item[1];
-    opt.textContent = item[0];
-    if(item[1] === 0 && !item[0].includes("AUTRE")) opt.disabled = true;
-    select.appendChild(opt);
-});
-
-function MAJ_Puissance() {
-    const opt = select.options[select.selectedIndex];
-    const divAutre = document.getElementById("div_autre");
-    if(opt.value.includes("AUTRE")) {
-        divAutre.classList.remove("hidden");
-        document.getElementById("puissance").value = "";
-    } else {
-        divAutre.classList.add("hidden");
-        document.getElementById("puissance").value = opt.dataset.p;
-    }
-}
-
-function AjouterAuTableau() {
-    const opt = select.options[select.selectedIndex];
-    let nom = opt.value.includes("AUTRE") ? document.getElementById("autre_nom").value : opt.value;
-    let p = parseFloat(document.getElementById("puissance").value);
-    let n = parseInt(document.getElementById("nombre").value);
-    let h = parseFloat(document.getElementById("heures").value) || 0;
-    let m = parseFloat(document.getElementById("minutes").value) || 0;
-
-    if(!nom || p <= 0 || n <= 0 || (h === 0 && m === 0)) { 
-        alert("Données invalides ! Vérifiez le temps d'utilisation."); 
-        return; 
-    }
-
-    // Calcul: puissance * nombre * (heures + minutes/60) / 1000 = kWh
-    let tempsTotal = h + (m / 60);
-    let conso = (p * n * tempsTotal) / 1000;  // Nombre, pas chaîne !
-    
-    inventaire.push({ 
-        nom: nom, 
-        p: p, 
-        n: n, 
-        h: h, 
-        m: m, 
-        c: conso  // 'c' pour consommation (comme attendu par le serveur)
+    DATA_APPAREILS[categorie].forEach(item => {
+        let opt = document.createElement("option");
+        opt.value = item[0];
+        opt.dataset.p = item[1];
+        opt.textContent = item[0];
+        if (item[1] === 0 && !item[0].includes("AUTRE")) opt.disabled = true;
+        select.appendChild(opt);
     });
-    
-    AfficherInventaire();
-    
-    // Reset minutes seulement, garder les autres pour faciliter l'ajout multiple
-    document.getElementById("minutes").value = 0;
-}
 
-function AfficherInventaire() {
-    const tbody = document.getElementById("corps_table");
-    tbody.innerHTML = "";
-    inventaire.forEach((item, index) => {
-        let tempsAffichage = item.h > 0 ? item.h + "h" : "";
-        if(item.m > 0) {
-            tempsAffichage += (tempsAffichage ? " " : "") + item.m + "min";
-        }
-        
-        // Affichage formaté à 2 décimales pour l'affichage uniquement
-        let consoAffichage = item.c.toFixed(2);
-        
-        tbody.innerHTML += `<tr>
-            <td>${item.nom}</td>
-            <td>${item.p} W</td>
-            <td>${item.n}</td>
-            <td>${tempsAffichage}</td>
-            <td style="color:#2ecc71; font-weight:bold;">${consoAffichage} kWh</td>
-            <td><button class="delete-btn" onclick="Supprimer(${index})">🗑</button></td>
-        </tr>`;
-    });
-}
-
-function Supprimer(i) { 
-    inventaire.splice(i, 1); 
-    AfficherInventaire(); 
-}
-
-function Soumettre() {
-    if(inventaire.length === 0) { 
-        alert("Ajoutez au moins un appareil !"); 
-        return; 
+    // ===== FONCTIONS +/- =====
+    function increment(id, step, max) {
+        const input = document.getElementById(id);
+        let val = parseFloat(input.value) || 0;
+        if (max !== undefined && val + step > max) return;
+        input.value = val + step;
     }
-    
-    // Vérifier que toutes les données sont correctes avant envoi
-    console.log("Envoi des données:", inventaire);
-    
-    fetch('/consommation', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({appareils: inventaire})
-    })
-    .then(response => {
-        console.log("Réponse reçue:", response.status);
-        return response.json();
-    })
-    .then(data => {
-        console.log("Données reçues:", data);
-        if(data.ok) {
-            window.location.href = '/resultat';
+
+    function decrement(id, step, min) {
+        const input = document.getElementById(id);
+        let val = parseFloat(input.value) || 0;
+        if (min !== undefined && val - step < min) return;
+        input.value = val - step;
+    }
+
+    function MAJ_Puissance() {
+        const opt = select.options[select.selectedIndex];
+        const divAutre = document.getElementById("div_autre");
+        if (opt.value.includes("AUTRE")) {
+            divAutre.classList.remove("hidden");
+            document.getElementById("puissance").value = "";
         } else {
-            alert('Erreur lors du calcul: ' + (data.error || 'inconnue'));
+            divAutre.classList.add("hidden");
+            document.getElementById("puissance").value = opt.dataset.p;
         }
-    })
-    .catch(error => {
-        console.error('Error:', error);
-        alert('Erreur de connexion au serveur');
-    });
-}
+    }
 
-MAJ_Puissance();
+    function AjouterAuTableau() {
+        const opt = select.options[select.selectedIndex];
+        let nom = opt.value.includes("AUTRE") ? document.getElementById("autre_nom").value : opt.value;
+        let p = parseFloat(document.getElementById("puissance").value);
+        let n = parseInt(document.getElementById("nombre").value);
+        let h = parseFloat(document.getElementById("heures").value) || 0;
+        let m = parseFloat(document.getElementById("minutes").value) || 0;
+
+        if (!nom || p <= 0 || n <= 0 || (h === 0 && m === 0)) {
+            alert("Donnees invalides ! Verifiez le temps d'utilisation.");
+            return;
+        }
+
+        let tempsTotal = h + (m / 60);
+        let conso = (p * n * tempsTotal) / 1000;
+
+        inventaire.push({ nom, p, n, h, m, c: conso });
+        AfficherInventaire();
+        document.getElementById("minutes").value = 0;
+    }
+
+    function AfficherInventaire() {
+        const tbody = document.getElementById("corps_table");
+        tbody.innerHTML = "";
+        inventaire.forEach((item, index) => {
+            let tempsAffichage = item.h > 0 ? item.h + "h" : "";
+            if (item.m > 0) tempsAffichage += (tempsAffichage ? " " : "") + item.m + "min";
+            tbody.innerHTML += `<tr>
+                <td>${item.nom}</td>
+                <td>${item.p} W</td>
+                <td>${item.n}</td>
+                <td>${tempsAffichage}</td>
+                <td style="color:#2ecc71;font-weight:bold;">${item.c.toFixed(2)} kWh</td>
+                <td><button class="delete-btn" onclick="Supprimer(${index})">X</button></td>
+            </tr>`;
+        });
+    }
+
+    function Supprimer(i) {
+        inventaire.splice(i, 1);
+        AfficherInventaire();
+    }
+
+    function Soumettre() {
+        if (inventaire.length === 0) {
+            alert("Ajoutez au moins un appareil !");
+            return;
+        }
+        fetch('/consommation', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ appareils: inventaire })
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.ok) window.location.href = '/resultat';
+            else alert('Erreur: ' + (data.error || 'inconnue'));
+        })
+        .catch(() => alert('Erreur de connexion au serveur'));
+    }
+
+    MAJ_Puissance();
 </script>
 </body>
 </html>

@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Connexion - HwexiAyi</title>
 <style>
 body{
@@ -14,7 +15,6 @@ body{
   align-items:center;
   min-height:100vh;
 }
-
 .container{
   background:#1a1a1a;
   padding:40px;
@@ -22,267 +22,60 @@ body{
   width:90%;
   max-width:400px;
 }
-
-h1{
-  color:#f9c400;
-  text-align:center;
-  margin-bottom:30px;
-}
-
-.form-group{
-  margin-bottom:20px;
-  position:relative;
-}
-
-.form-group label{
-  display:block;
-  margin-bottom:8px;
-  color:#ccc;
-  font-size:13px;
-}
-
-.form-group input{
-  width:100%;
-  padding:12px;
-  border:none;
-  border-radius:6px;
-  background:#333;
-  color:#fff;
-  box-sizing:border-box;
-}
-
-/* Ligne pour nom et prénom côte à côte */
-.name-row{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:15px;
-}
-
-/* Conteneur pour mot de passe avec œil */
-.password-container{
-  position:relative;
-}
-
-.password-container input{
-  padding-right:45px;
-}
-
-.toggle-password{
-  position:absolute;
-  right:12px;
-  top:50%;
-  transform:translateY(-50%);
-  cursor:pointer;
-  font-size:20px;
-  color:#aaa;
-  user-select:none;
-}
-
-.toggle-password:hover{
-  color:#fff;
-}
-
-/* Sélecteur de téléphone avec pays */
-.phone-container{
-  display:flex;
-  gap:10px;
-}
-
-.country-select{
-  position:relative;
-  min-width:100px;
-}
-
-.country-btn{
-  width:100%;
-  padding:12px;
-  border:none;
-  border-radius:6px;
-  background:#333;
-  color:#fff;
-  cursor:pointer;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:8px;
-  font-size:14px;
-}
-
-.country-btn:hover{
-  background:#444;
-}
-
-.country-dropdown{
-  position:absolute;
-  top:100%;
-  left:0;
-  width:250px;
-  max-height:200px;
-  overflow-y:auto;
-  background:#222;
-  border:1px solid #444;
-  border-radius:6px;
-  margin-top:5px;
-  display:none;
-  z-index:100;
-}
-
-.country-dropdown.show{
-  display:block;
-}
-
-.country-option{
-  padding:10px;
-  cursor:pointer;
-  display:flex;
-  align-items:center;
-  gap:10px;
-  border-bottom:1px solid #333;
-}
-
-.country-option:hover{
-  background:#333;
-}
-
-.country-flag{
-  font-size:20px;
-}
-
-.phone-input{
-  flex:1;
-}
-
-.phone-input input{
-  width:100%;
-}
-
-.btn{
-  width:100%;
-  padding:12px;
-  border:none;
-  border-radius:6px;
-  background:#3498db;
-  color:#fff;
-  font-weight:bold;
-  cursor:pointer;
-  margin-top:10px;
-  font-size:16px;
-}
-
-.btn:hover{
-  background:#2980b9;
-}
-
-.btn:disabled{
-  background:#555;
-  cursor:not-allowed;
-}
-
-/* Bouton Google */
-.google-btn{
-  width:100%;
-  padding:12px;
-  border:1px solid #444;
-  border-radius:6px;
-  background:#fff;
-  color:#333;
-  font-weight:bold;
-  cursor:pointer;
-  margin-top:15px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:10px;
-  font-size:16px;
-}
-
-.google-btn:hover{
-  background:#f1f1f1;
-}
-
-.google-icon{
-  font-size:20px;
-}
-
-.divider{
-  text-align:center;
-  margin:20px 0;
-  color:#666;
-  position:relative;
-}
-
-.divider::before,
-.divider::after{
-  content:"";
-  position:absolute;
-  top:50%;
-  width:40%;
-  height:1px;
-  background:#444;
-}
-
-.divider::before{ left:0; }
-.divider::after{ right:0; }
-
-.switch{
-  text-align:center;
-  margin-top:20px;
-  color:#ccc;
-}
-
-.switch a{
-  color:#3498db;
-  cursor:pointer;
-}
-
-.error{
-  background:#e74c3c;
-  padding:10px;
-  border-radius:6px;
-  margin-bottom:15px;
-  display:none;
-  color:#fff;
-}
-
-.success{
-  background:#2ecc71;
-  padding:10px;
-  border-radius:6px;
-  margin-bottom:15px;
-  display:none;
-  color:#fff;
-}
-
-.password-match{
-  font-size:12px;
-  margin-top:5px;
-}
-
-.password-match.error-text{
-  color:#e74c3c;
-}
-
-.password-match.success-text{
-  color:#2ecc71;
-}
+h1{ color:#f9c400; text-align:center; margin-bottom:30px; }
+.form-group{ margin-bottom:20px; position:relative; }
+.form-group label{ display:block; margin-bottom:8px; color:#ccc; font-size:13px; }
+.form-group input{ width:100%; padding:12px; border:none; border-radius:6px; background:#333; color:#fff; box-sizing:border-box; }
+.name-row{ display:grid; grid-template-columns:1fr 1fr; gap:15px; }
+@media(max-width:480px){ .name-row{ grid-template-columns:1fr; } }
+.password-container{ position:relative; }
+.password-container input{ padding-right:45px; }
+.toggle-password{ position:absolute; right:12px; top:50%; transform:translateY(-50%); cursor:pointer; font-size:20px; color:#aaa; user-select:none; }
+.toggle-password:hover{ color:#fff; }
+.phone-container{ display:flex; gap:10px; }
+@media(max-width:480px){ .phone-container{ flex-direction:column; } }
+.country-select{ position:relative; min-width:100px; }
+.country-btn{ width:100%; padding:12px; border:none; border-radius:6px; background:#333; color:#fff; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:14px; }
+.country-btn:hover{ background:#444; }
+.country-dropdown{ position:absolute; top:100%; left:0; width:250px; max-height:200px; overflow-y:auto; background:#222; border:1px solid #444; border-radius:6px; margin-top:5px; display:none; z-index:100; }
+.country-dropdown.show{ display:block; }
+.country-option{ padding:10px; cursor:pointer; display:flex; align-items:center; gap:10px; border-bottom:1px solid #333; }
+.country-option:hover{ background:#333; }
+.country-flag{ font-size:20px; }
+.phone-input{ flex:1; }
+.phone-input input{ width:100%; }
+.btn{ width:100%; padding:12px; border:none; border-radius:6px; background:#3498db; color:#fff; font-weight:bold; cursor:pointer; margin-top:10px; font-size:16px; }
+.btn:hover{ background:#2980b9; }
+.btn:disabled{ background:#555; cursor:not-allowed; }
+.google-btn{ width:100%; padding:12px; border:1px solid #dadce0; border-radius:6px; background:#fff; color:#3c4043; font-weight:600; cursor:pointer; margin-top:15px; display:flex; align-items:center; justify-content:center; gap:12px; font-size:15px; transition:background .2s, box-shadow .2s; }
+.google-btn:hover{ background:#f8f9fa; box-shadow:0 2px 8px rgba(0,0,0,.2); }
+.divider{ text-align:center; margin:20px 0; color:#666; position:relative; }
+.divider::before,.divider::after{ content:""; position:absolute; top:50%; width:40%; height:1px; background:#444; }
+.divider::before{ left:0; } .divider::after{ right:0; }
+.switch{ text-align:center; margin-top:20px; color:#ccc; }
+.switch a{ color:#3498db; cursor:pointer; }
+.error{ background:#e74c3c; padding:10px; border-radius:6px; margin-bottom:15px; display:none; color:#fff; }
+.success{ background:#2ecc71; padding:10px; border-radius:6px; margin-bottom:15px; display:none; color:#fff; }
+.password-match{ font-size:12px; margin-top:5px; }
+.password-match.error-text{ color:#e74c3c; }
+.password-match.success-text{ color:#2ecc71; }
 </style>
 </head>
 <body>
-
 <div class="container">
   <h1>⚡ HwexiAyi</h1>
-  
   <div class="error" id="errorMsg"></div>
   <div class="success" id="successMsg"></div>
-
-  <!-- Bouton Google en haut -->
   <button class="google-btn" onclick="googleAuth()">
-    <span class="google-icon">🔴🟡🟢🔵</span>
+    <svg width="20" height="20" viewBox="0 0 48 48">
+      <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+      <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+      <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+      <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+    </svg>
     Continuer avec Google
   </button>
-
   <div class="divider">ou</div>
-
   <form id="loginForm">
     <div class="form-group">
       <label>Email</label>
@@ -297,9 +90,7 @@ h1{
     </div>
     <button type="submit" class="btn">Se connecter</button>
   </form>
-
   <form id="registerForm" style="display:none;">
-    <!-- Nom et Prénom séparés -->
     <div class="name-row">
       <div class="form-group">
         <label>Nom (ex: BANKOLE)</label>
@@ -310,13 +101,10 @@ h1{
         <input type="text" id="regPrenom" required placeholder="Votre prénom">
       </div>
     </div>
-    
     <div class="form-group">
       <label>Email</label>
       <input type="email" id="regEmail" required placeholder="votre@email.com">
     </div>
-    
-    <!-- Téléphone avec sélecteur de pays -->
     <div class="form-group">
       <label>Téléphone</label>
       <div class="phone-container">
@@ -327,46 +115,16 @@ h1{
             <span>▼</span>
           </button>
           <div class="country-dropdown" id="countryDropdown">
-            <div class="country-option" onclick="selectCountry('🇧🇯', '+229', 'Bénin')">
-              <span class="country-flag">🇧🇯</span>
-              <span>Bénin (+229)</span>
-            </div>
-            <div class="country-option" onclick="selectCountry('🇫🇷', '+33', 'France')">
-              <span class="country-flag">🇫🇷</span>
-              <span>France (+33)</span>
-            </div>
-            <div class="country-option" onclick="selectCountry('🇨🇮', '+225', 'Côte d\'Ivoire')">
-              <span class="country-flag">🇨🇮</span>
-              <span>Côte d'Ivoire (+225)</span>
-            </div>
-            <div class="country-option" onclick="selectCountry('🇸🇳', '+221', 'Sénégal')">
-              <span class="country-flag">🇸🇳</span>
-              <span>Sénégal (+221)</span>
-            </div>
-            <div class="country-option" onclick="selectCountry('🇹🇬', '+228', 'Togo')">
-              <span class="country-flag">🇹🇬</span>
-              <span>Togo (+228)</span>
-            </div>
-            <div class="country-option" onclick="selectCountry('🇬🇭', '+233', 'Ghana')">
-              <span class="country-flag">🇬🇭</span>
-              <span>Ghana (+233)</span>
-            </div>
-            <div class="country-option" onclick="selectCountry('🇳🇬', '+234', 'Nigeria')">
-              <span class="country-flag">🇳🇬</span>
-              <span>Nigeria (+234)</span>
-            </div>
-            <div class="country-option" onclick="selectCountry('🇧🇫', '+226', 'Burkina Faso')">
-              <span class="country-flag">🇧🇫</span>
-              <span>Burkina Faso (+226)</span>
-            </div>
-            <div class="country-option" onclick="selectCountry('🇲🇱', '+223', 'Mali')">
-              <span class="country-flag">🇲🇱</span>
-              <span>Mali (+223)</span>
-            </div>
-            <div class="country-option" onclick="selectCountry('🇬🇳', '+224', 'Guinée')">
-              <span class="country-flag">🇬🇳</span>
-              <span>Guinée (+224)</span>
-            </div>
+            <div class="country-option" onclick="selectCountry('🇧🇯','+229','Bénin')"><span class="country-flag">🇧🇯</span><span>Bénin (+229)</span></div>
+            <div class="country-option" onclick="selectCountry('🇫🇷','+33','France')"><span class="country-flag">🇫🇷</span><span>France (+33)</span></div>
+            <div class="country-option" onclick="selectCountry('🇨🇮','+225','Côte d\'Ivoire')"><span class="country-flag">🇨🇮</span><span>Côte d'Ivoire (+225)</span></div>
+            <div class="country-option" onclick="selectCountry('🇸🇳','+221','Sénégal')"><span class="country-flag">🇸🇳</span><span>Sénégal (+221)</span></div>
+            <div class="country-option" onclick="selectCountry('🇹🇬','+228','Togo')"><span class="country-flag">🇹🇬</span><span>Togo (+228)</span></div>
+            <div class="country-option" onclick="selectCountry('🇬🇭','+233','Ghana')"><span class="country-flag">🇬🇭</span><span>Ghana (+233)</span></div>
+            <div class="country-option" onclick="selectCountry('🇳🇬','+234','Nigeria')"><span class="country-flag">🇳🇬</span><span>Nigeria (+234)</span></div>
+            <div class="country-option" onclick="selectCountry('🇧🇫','+226','Burkina Faso')"><span class="country-flag">🇧🇫</span><span>Burkina Faso (+226)</span></div>
+            <div class="country-option" onclick="selectCountry('🇲🇱','+223','Mali')"><span class="country-flag">🇲🇱</span><span>Mali (+223)</span></div>
+            <div class="country-option" onclick="selectCountry('🇬🇳','+224','Guinée')"><span class="country-flag">🇬🇳</span><span>Guinée (+224)</span></div>
           </div>
         </div>
         <div class="phone-input">
@@ -374,8 +132,6 @@ h1{
         </div>
       </div>
     </div>
-    
-    <!-- Mot de passe -->
     <div class="form-group">
       <label>Mot de passe</label>
       <div class="password-container">
@@ -383,8 +139,6 @@ h1{
         <span class="toggle-password" onclick="togglePassword('regPassword', this)">👁️</span>
       </div>
     </div>
-    
-    <!-- Confirmation mot de passe -->
     <div class="form-group">
       <label>Confirmer le mot de passe</label>
       <div class="password-container">
@@ -393,214 +147,86 @@ h1{
       </div>
       <div class="password-match" id="passwordMatch"></div>
     </div>
-    
     <button type="submit" class="btn" id="registerBtn">S'inscrire</button>
   </form>
-
   <div class="switch">
     <span id="switchText">Pas de compte ? <a onclick="toggleForm()">S'inscrire</a></span>
   </div>
-  
   <div style="text-align:center;margin-top:20px;">
     <a href="/" style="color:#ccc;text-decoration:none;">← Retour à l'accueil</a>
   </div>
 </div>
-
 <script>
-console.log("=== SCRIPT CHARGÉ ===");
-
 let isLogin = true;
 let currentCountryCode = '+229';
-
 function toggleForm() {
-  console.log("Toggle form appelé");
   isLogin = !isLogin;
   document.getElementById('loginForm').style.display = isLogin ? 'block' : 'none';
   document.getElementById('registerForm').style.display = isLogin ? 'none' : 'block';
-  document.getElementById('switchText').innerHTML = isLogin ? 
-    'Pas de compte ? <a onclick="toggleForm()">S\'inscrire</a>' : 
+  document.getElementById('switchText').innerHTML = isLogin ?
+    'Pas de compte ? <a onclick="toggleForm()">S\'inscrire</a>' :
     'Déjà un compte ? <a onclick="toggleForm()">Se connecter</a>';
 }
-
-// Fonction pour afficher/masquer le mot de passe
 function togglePassword(inputId, eyeElement) {
   const input = document.getElementById(inputId);
-  if (input.type === "password") {
-    input.type = "text";
-    eyeElement.textContent = "🙈";
-  } else {
-    input.type = "password";
-    eyeElement.textContent = "👁️";
-  }
+  if (input.type === "password") { input.type = "text"; eyeElement.textContent = "🙈"; }
+  else { input.type = "password"; eyeElement.textContent = "👁️"; }
 }
-
-// Vérification de la correspondance des mots de passe
 function checkPasswordMatch() {
   const password = document.getElementById('regPassword').value;
   const confirm = document.getElementById('regPasswordConfirm').value;
   const matchDiv = document.getElementById('passwordMatch');
-  
-  if (confirm.length === 0) {
-    matchDiv.textContent = "";
-    return;
-  }
-  
-  if (password === confirm) {
-    matchDiv.textContent = "✓ Les mots de passe correspondent";
-    matchDiv.className = "password-match success-text";
-  } else {
-    matchDiv.textContent = "✗ Les mots de passe ne correspondent pas";
-    matchDiv.className = "password-match error-text";
-  }
+  if (confirm.length === 0) { matchDiv.textContent = ""; return; }
+  if (password === confirm) { matchDiv.textContent = "✓ Les mots de passe correspondent"; matchDiv.className = "password-match success-text"; }
+  else { matchDiv.textContent = "✗ Les mots de passe ne correspondent pas"; matchDiv.className = "password-match error-text"; }
 }
-
-// Fonctions pour le sélecteur de pays
-function toggleCountryDropdown() {
-  const dropdown = document.getElementById('countryDropdown');
-  dropdown.classList.toggle('show');
-}
-
+function toggleCountryDropdown() { document.getElementById('countryDropdown').classList.toggle('show'); }
 function selectCountry(flag, code, name) {
   document.getElementById('selectedFlag').textContent = flag;
   document.getElementById('selectedCode').textContent = code;
   currentCountryCode = code;
   document.getElementById('countryDropdown').classList.remove('show');
 }
-
-// Fermer le dropdown si on clique ailleurs
 document.addEventListener('click', function(e) {
-  if (!e.target.closest('.country-select')) {
-    document.getElementById('countryDropdown').classList.remove('show');
-  }
+  if (!e.target.closest('.country-select')) document.getElementById('countryDropdown').classList.remove('show');
 });
-
-// Fonction pour Google Auth
-function googleAuth() {
-  alert("Connexion Google - Fonctionnalité à configurer avec Firebase Auth ou Google OAuth");
-}
-
-// Gestionnaire pour le formulaire de connexion
+function googleAuth() { window.location.href = '/auth/google'; }
 document.getElementById('loginForm').addEventListener('submit', async function(e) {
   e.preventDefault();
-  const data = {
-    email: document.getElementById('email').value,
-    password: document.getElementById('password').value
-  };
-  
+  const data = { email: document.getElementById('email').value, password: document.getElementById('password').value };
   try {
-    const response = await fetch('/api/login', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify(data)
-    });
+    const response = await fetch('/api/login', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data) });
     const result = await response.json();
-    
     if (result.ok) {
       localStorage.setItem('hwexiUser', JSON.stringify(result.user));
       const redirect = new URLSearchParams(window.location.search).get('redirect') || '/';
       window.location.href = redirect;
-    } else {
-      showError(result.error || 'Email ou mot de passe incorrect');
-    }
-  } catch (err) {
-    showError('Erreur de connexion au serveur');
-  }
+    } else { showError(result.error || 'Email ou mot de passe incorrect'); }
+  } catch (err) { showError('Erreur de connexion au serveur'); }
 });
-
-// Gestionnaire pour le formulaire d'inscription - ATTACHÉ APRÈS DOMContentLoaded
 document.addEventListener('DOMContentLoaded', function() {
-  console.log("DOM chargé - Attachement des événements");
-  
   const registerForm = document.getElementById('registerForm');
-  console.log("Formulaire d'inscription trouvé:", registerForm);
-  
   if (registerForm) {
     registerForm.addEventListener('submit', async function(e) {
-      console.log("=== SUBMIT REGISTER CLIC ===");
       e.preventDefault();
-      console.log("PreventDefault passé");
-      
       const password = document.getElementById('regPassword').value;
       const confirm = document.getElementById('regPasswordConfirm').value;
-      
-      console.log("Password:", password ? "OK" : "VIDE");
-      console.log("Confirm:", confirm ? "OK" : "VIDE");
-      
-      // Vérifier que les mots de passe correspondent
-      if (password !== confirm) {
-        showError('Les mots de passe ne correspondent pas !');
-        return;
-      }
-      
+      if (password !== confirm) { showError('Les mots de passe ne correspondent pas !'); return; }
       const nom = document.getElementById('regNom').value.trim();
       const prenom = document.getElementById('regPrenom').value.trim();
-      const phoneNumber = document.getElementById('regPhone').value.trim();
-      
-      console.log("Nom:", nom);
-      console.log("Prenom:", prenom);
-      
-      if (!nom || !prenom) {
-        showError('Veuillez remplir le nom et le prénom');
-        return;
-      }
-      
-      const data = {
-        nom: nom,
-        prenom: prenom,
-        nom_complet: nom + ' ' + prenom,
-        email: document.getElementById('regEmail').value.trim(),
-        telephone: currentCountryCode + ' ' + phoneNumber,
-        password: password
-      };
-      
-      console.log("Données prêtes:", data);
-      
+      if (!nom || !prenom) { showError('Veuillez remplir le nom et le prénom'); return; }
+      const data = { nom, prenom, nom_complet: nom + ' ' + prenom, email: document.getElementById('regEmail').value.trim(), telephone: currentCountryCode + ' ' + document.getElementById('regPhone').value.trim(), password };
       try {
-        console.log("Envoi fetch à /api/register...");
-        const response = await fetch('/api/register', {
-          method: 'POST',
-          headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify(data)
-        });
-        
-        console.log("Réponse reçue, status:", response.status);
-        
+        const response = await fetch('/api/register', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data) });
         const result = await response.json();
-        console.log("Résultat JSON:", result);
-        
-        if (result.ok) {
-          showSuccess('Compte créé avec succès ! Connectez-vous maintenant.');
-          toggleForm();
-        } else {
-          showError(result.error || 'Erreur lors de l\'inscription');
-        }
-      } catch (err) {
-        console.error("ERREUR FETCH:", err);
-        showError('Erreur de connexion au serveur');
-      }
+        if (result.ok) { showSuccess('Compte créé avec succès ! Connectez-vous maintenant.'); toggleForm(); }
+        else { showError(result.error || 'Erreur lors de l\'inscription'); }
+      } catch (err) { showError('Erreur de connexion au serveur'); }
     });
-    console.log("Événement submit attaché au formulaire d'inscription");
-  } else {
-    console.error("Formulaire d'inscription NON TROUVÉ");
   }
 });
-
-function showError(msg) {
-  console.log("ERREUR AFFICHÉE:", msg);
-  const el = document.getElementById('errorMsg');
-  el.textContent = msg;
-  el.style.display = 'block';
-  setTimeout(() => el.style.display = 'none', 5000);
-}
-
-function showSuccess(msg) {
-  console.log("SUCCÈS AFFICHÉ:", msg);
-  const el = document.getElementById('successMsg');
-  el.textContent = msg;
-  el.style.display = 'block';
-  setTimeout(() => el.style.display = 'none', 5000);
-}
+function showError(msg) { const el = document.getElementById('errorMsg'); el.textContent = msg; el.style.display = 'block'; setTimeout(() => el.style.display = 'none', 5000); }
+function showSuccess(msg) { const el = document.getElementById('successMsg'); el.textContent = msg; el.style.display = 'block'; setTimeout(() => el.style.display = 'none', 5000); }
 </script>
-
 </body>
 </html>

@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>HwexiAyi Admin</title>
 <style>
 * {
@@ -195,7 +196,6 @@ body {
     margin-bottom: 20px;
 }
 
-/* Grille secondaire pour les stats diagnostic */
 .stats-grid-diag {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -275,7 +275,6 @@ body {
 .stat-value { font-size: 36px; font-weight: bold; color: #fff; margin-bottom: 5px; }
 .stat-label { color: #888; font-size: 14px; }
 
-/* Séparateur de section */
 .section-divider {
     display: flex;
     align-items: center;
@@ -504,9 +503,21 @@ body {
 
 @media (max-width: 768px) {
     .sidebar { width: 100%; position: relative; height: auto; }
-    .main-content { margin-left: 0; }
-    .stats-grid { grid-template-columns: 1fr; }
+    .main-content { margin-left: 0; padding: 15px; }
+    .stats-grid { grid-template-columns: 1fr 1fr; }
     .stats-grid-diag { grid-template-columns: 1fr; }
+    .header { flex-direction: column; gap: 10px; padding: 15px; }
+    .header-left h1 { font-size: 20px; }
+    .content-grid { grid-template-columns: 1fr; }
+    .form-compact { flex-direction: column; }
+    .tabs { gap: 6px; }
+    .tab-btn { padding: 8px 12px; font-size: 12px; }
+}
+
+@media (max-width: 480px) {
+    .stats-grid { grid-template-columns: 1fr; }
+    .stat-value { font-size: 28px; }
+    .main-content { padding: 10px; }
 }
 </style>
 </head>
@@ -913,7 +924,7 @@ body {
                             {% if stats.nb_rapports > 0 %}
                                 {{ ((stats.nb_rapports_resolus / stats.nb_rapports) * 100) | round(1) }}%
                             {% else %}
-                                —
+                                -
                             {% endif %}
                         </strong>
                     </div>
@@ -956,9 +967,7 @@ body {
                                         <span class="badge badge-attente">{{ r.statut }}</span>
                                     {% endif %}
                                 </td>
-                                <td style="font-size: 12px; color: #aaa; max-width: 200px;">
-                                    {{ r.remarque or '—' }}
-                                </td>
+                                <td style="font-size: 12px; color: #aaa; max-width: 200px;">{{ r.remarque or '-' }}</td>
                                 <td style="font-size: 11px; color: #555;">{{ r.date_enregistrement }}</td>
                             </tr>
                             {% else %}
@@ -982,7 +991,6 @@ body {
 function showSection(section) {
     document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
     event.target.closest('.nav-link').classList.add('active');
-
     if (section !== 'dashboard') {
         document.getElementById('gestion-section').style.display = 'block';
         showTab(section + '-tab');

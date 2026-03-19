@@ -4,11 +4,31 @@ import sqlite3
 from datetime import datetime
 from functools import wraps
 import hashlib
+import os
+from authlib.integrations.flask_client import OAuth
+
+# Charger les variables d'environnement depuis .env
+from dotenv import load_dotenv
+
+load_dotenv()
 
 app = Flask(__name__)
-app.secret_key = "cle_secrete_hwexiayi"
+app.secret_key = os.environ.get("SECRET_KEY", "cle_secrete_hwexiayi")
 app.config['SESSION_TYPE'] = 'filesystem'
-app.config['PERMANENT_SESSION_LIFETIME'] = 3600  # 1 heure
+app.config['PERMANENT_SESSION_LIFETIME'] = 3600
+
+# =========================
+# CONFIGURATION GOOGLE OAUTH
+# =========================
+oauth = OAuth(app)
+
+google = oauth.register(
+    name='google',
+    client_id=os.environ.get("GOOGLE_CLIENT_ID"),
+    client_secret=os.environ.get("GOOGLE_CLIENT_SECRET"),
+    server_metadata_url='https://accounts.google.com/.well-known/openid-configuration',
+    client_kwargs={'scope': 'openid email profile'}
+)
 
 # =========================
 # CONFIGURATION ADMIN
@@ -17,11 +37,12 @@ ADMIN_ID = "Kol@19910"
 ADMIN_PASSWORD = "B@ï_kpèvi59"
 
 # =========================
-# BASE DE DONNEES
+# BASE DE DONNÉES
 # =========================
 def init_db():
     conn = sqlite3.connect('hwexiayi.db')
     c = conn.cursor()
+    
     c.execute('''
         CREATE TABLE IF NOT EXISTS utilisateurs (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -33,6 +54,7 @@ def init_db():
             date_inscription TEXT DEFAULT CURRENT_TIMESTAMP
         )
     ''')
+    
     c.execute('''
         CREATE TABLE IF NOT EXISTS urgences (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -46,6 +68,7 @@ def init_db():
             date_signalement TEXT DEFAULT CURRENT_TIMESTAMP
         )
     ''')
+    
     c.execute('''
         CREATE TABLE IF NOT EXISTS techniciens (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -56,7 +79,7 @@ def init_db():
             disponible INTEGER DEFAULT 1
         )
     ''')
-    # ---- NOUVELLE TABLE : rapports du module diagnostic ----
+    
     c.execute('''
         CREATE TABLE IF NOT EXISTS rapports_diagnostic (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -68,15 +91,19 @@ def init_db():
             date_enregistrement TEXT DEFAULT CURRENT_TIMESTAMP
         )
     ''')
+    
     conn.commit()
     conn.close()
 
+
 init_db()
+
 
 def get_db():
     conn = sqlite3.connect('hwexiayi.db')
     conn.row_factory = sqlite3.Row
     return conn
+
 
 # =========================
 # ACCUEIL
@@ -84,6 +111,55 @@ def get_db():
 @app.route("/")
 def index():
     return render_template("index.html")
+
+
+# =========================
+# GOOGLE OAUTH — CONNEXION
+# =========================
+@app.route("/auth/google")
+def auth_google():
+    redirect_uri = url_for('auth_callback', _external=True)
+    return google.authorize_redirect(redirect_uri)
+
+
+@app.route("/auth/callback")
+def auth_callback():
+    token = google.authorize_access_token()
+    user_info = token.get('userinfo')
+
+    if not user_info:
+        return redirect(url_for('login'))
+
+    email = user_info.get('email')
+    nom = user_info.get('name', email)
+
+    conn = get_db()
+    user = conn.execute(
+        "SELECT * FROM utilisateurs WHERE email=?",
+        (email,)
+    ).fetchone()
+
+    if not user:
+        # Créer le compte automatiquement
+        conn.execute(
+            "INSERT INTO utilisateurs (nom, email, password) VALUES (?, ?, ?)",
+            (nom, email, hashlib.sha256("google_oauth".encode()).hexdigest())
+        )
+        conn.commit()
+        user = conn.execute(
+            "SELECT * FROM utilisateurs WHERE email=?",
+            (email,)
+        ).fetchone()
+
+    conn.close()
+
+    session["user_id"] = user["id"]
+    session["user_nom"] = user["nom"]
+    session["user_email"] = user["email"]
+
+    next_page = session.pop('next_page', '/')
+    return redirect(next_page)
+
 
 # =========================
 # API LOGIN (AJAX/JSON)
@@ -117,13 +193,14 @@ def api_login():
     else:
         return jsonify({"ok": False, "error": "Email ou mot de passe incorrect"})
 
+
 # =========================
 # API REGISTER (AJAX/JSON)
 # =========================
 @app.route("/api/register", methods=["POST"])
 def api_register():
     data = request.get_json()
-    
+
     nom = data.get("nom")
     prenom = data.get("prenom")
     nom_complet = data.get("nom_complet") or f"{nom} {prenom}"
@@ -152,6 +229,7 @@ def api_register():
         conn.close()
         return jsonify({"ok": False, "error": str(e)})
 
+
 # =========================
 # LOGIN UTILISATEUR (Page HTML)
 # =========================
@@ -173,14 +251,19 @@ def login():
             session["user_id"] = user["id"]
             session["user_nom"] = user["nom"]
             session["user_email"] = user["email"]
-            return redirect(url_for('index'))
+            next_page = request.args.get('next', '/')
+            return redirect(next_page)
         else:
             return render_template("login.html", error="Identifiants incorrects")
 
+    # Sauvegarder la page de destination pour Google OAuth
+    next_page = request.args.get('next', '/')
+    session['next_page'] = next_page
     return render_template("login.html")
 
+
 # =========================
-# INSCRIPTION (Page HTML - gardé pour compatibilité)
+# INSCRIPTION (Page HTML)
 # =========================
 @app.route("/register", methods=["GET", "POST"])
 def register():
@@ -211,12 +294,16 @@ def register():
 
     return render_template("register.html")
 
+
 # =========================
-# TYPE D'UTILISATION
+# TYPE D'UTILISATION ← PROTÉGÉ
 # =========================
 @app.route("/type")
 def type_utilisation():
+    if not session.get("user_id"):
+        return redirect(url_for('login', next='/type'))
     return render_template("type_utilisation.html")
+
 
 @app.route("/set-type", methods=["POST"])
 def set_type():
@@ -224,6 +311,7 @@ def set_type():
     type_client = data.get("type", "BT1")
     session["type_client"] = type_client
     return {"ok": True}
+
 
 # =========================
 # STOCKER D, E, F
@@ -236,27 +324,29 @@ def set_def():
     session["f"] = data.get("f", 0)
     return {"ok": True}
 
+
 # =========================
-# CHOIX DES APPAREILS
+# CHOIX DES APPAREILS ← PROTÉGÉ
 # =========================
 @app.route("/appareils")
 def appareils():
+    if not session.get("user_id"):
+        return redirect(url_for('login', next='/appareils'))
     return render_template("consommation_appareils.html")
 
+
 # =========================
-# RECEPTION + CALCUL CONSOMMATION
+# RÉCEPTION + CALCUL CONSOMMATION
 # =========================
 @app.route("/consommation", methods=["POST"])
 def consommation():
     data = request.get_json()
-    
-    print("="*60)
-    print("DEBUG /consommation - Données reçues:", data)
-    print("="*60)
-    
-    appareils = data.get("appareils", [])
-    print(f"Nombre d'appareils reçus: {len(appareils)}")
 
+    print("=" * 60)
+    print("DEBUG /consommation - Données reçues:", data)
+    print("=" * 60)
+
+    appareils = data.get("appareils", [])
     total = 0
     details = []
 
@@ -264,8 +354,6 @@ def consommation():
         try:
             conso = float(a.get("c", 0))
             total += conso
-            print(f"  [{i}] {a.get('nom')}: puissance={a.get('p')}W, n={a.get('n')}, h={a.get('h')}, m={a.get('m')}, conso={conso}kWh")
-
             details.append({
                 "appareil": a.get("nom"),
                 "puissance": a.get("p"),
@@ -279,37 +367,34 @@ def consommation():
 
     session["appareils"] = details
     session["total"] = float(total)
-    
-    print(f"TOTAL CALCULÉ: {total} kWh")
-    print(f"Session appareils: {len(details)} items")
-    print(f"Session total: {session.get('total')}")
-    print("="*60)
 
     return {"ok": True, "total": round(total, 2)}
 
+
 # =========================
-# RESULTAT
+# RÉSULTAT ← PROTÉGÉ
 # =========================
 @app.route("/resultat")
 def resultat():
+    if not session.get("user_id"):
+        return redirect(url_for('login', next='/resultat'))
     appareils = session.get("appareils", [])
     total = session.get("total", 0)
-    
-    print(f"DEBUG /resultat - Total récupéré: {total} (type: {type(total)})")
-    print(f"DEBUG /resultat - Nb appareils: {len(appareils)}")
-    
     try:
         total = float(total)
     except:
         total = 0.0
-    
     return render_template("resultat.html", appareils=appareils, total=total)
 
+
 # =========================
-# FACTURE SBEE ESTIMEE
+# FACTURE SBEE ESTIMÉE ← PROTÉGÉ
 # =========================
 @app.route("/facture")
 def facture_sbee():
+    if not session.get("user_id"):
+        return redirect(url_for('login', next='/facture'))
+    
     total_journalier = float(session.get("total", 0))
     Q = round(total_journalier * 30, 2)
     type_client = session.get("type_client", "BT1")
@@ -349,30 +434,37 @@ def facture_sbee():
 
     return render_template("facture_sbee.html", Q=Q, type_client=type_client, facture=facture)
 
+
 # =========================
-# OPTIMISATION CONSOMMATION
+# OPTIMISATION ← PROTÉGÉ
 # =========================
 @app.route("/optimisation")
 def optimisation():
-    total_journalier = float(session.get("total", 0))
+    if not session.get("user_id"):
+        return redirect(url_for('login', next='/optimisation'))
     
+    total_journalier = float(session.get("total", 0))
     if total_journalier <= 0:
         return redirect("/appareils")
     
     Q = round(total_journalier * 30, 2)
     return render_template("optimisation.html", Q=Q, total=total_journalier)
 
+
 # =========================
-# DIMENSIONNEMENT SOLAIRE
+# DIMENSIONNEMENT SOLAIRE ← PROTÉGÉ
 # =========================
 @app.route("/solaire")
 def solaire():
+    if not session.get("user_id"):
+        return redirect(url_for('login', next='/solaire'))
+
     total_journalier = session.get("total", 0)
-    
+
     if not total_journalier or float(total_journalier) <= 0:
         return render_template(
             "solaire.html",
-            erreur="Aucune consommation disponible. Veuillez d'abord calculer votre consommation.",
+            erreur="Aucune consommation disponible.",
             conso_jour=0,
             panneaux=0,
             puissance_totale=0,
@@ -382,16 +474,12 @@ def solaire():
         )
 
     total_journalier = float(total_journalier)
-
     heures_solaires = 5
     rendement_systeme = 0.7
-
     puissance_solaire = total_journalier / (heures_solaires * rendement_systeme)
     puissance_solaire = round(puissance_solaire + 0.2, 2)
-
     puissance_panneau = 0.55
     nb_panneaux = int((puissance_solaire / puissance_panneau) + 0.999)
-
     puissance_totale = round(nb_panneaux * puissance_panneau, 2)
     capacite_batterie = round(total_journalier, 2)
     batterie_min = capacite_batterie
@@ -409,13 +497,14 @@ def solaire():
         onduleur=onduleur_kva
     )
 
+
 # =========================
-# URGENCE
+# URGENCE ← PROTÉGÉ
 # =========================
 @app.route("/urgence", methods=["GET", "POST"])
 def urgence():
     if not session.get("user_id"):
-        return redirect(url_for('login'))
+        return redirect(url_for('login', next='/urgence'))
 
     if request.method == "POST":
         type_p = request.form.get("type_probleme")
@@ -434,14 +523,16 @@ def urgence():
 
     return render_template("urgence.html")
 
+
 # =========================
-# DIAGNOSTIC
+# DIAGNOSTIC ← PROTÉGÉ
 # =========================
 @app.route("/diagnostic")
 def diagnostic():
     if not session.get("user_id"):
-        return redirect(url_for('login'))
+        return redirect(url_for('login', next='/diagnostic'))
     return render_template("diagnostic.html")
+
 
 # =========================
 # API RAPPORT DIAGNOSTIC
@@ -449,7 +540,6 @@ def diagnostic():
 @app.route("/api/rapport", methods=["POST"])
 def api_rapport():
     data = request.get_json()
-
     if not data:
         return jsonify({"ok": False, "error": "Données manquantes"}), 400
 
@@ -457,7 +547,7 @@ def api_rapport():
     probleme = data.get("probleme", "Non précisé")
     statut = data.get("statut", "inconnu")
     remarque = data.get("remarque", "")
-    utilisateur_id = session.get("user_id")  # Peut être None si non connecté
+    utilisateur_id = session.get("user_id")
 
     conn = get_db()
     conn.execute('''
@@ -469,6 +559,7 @@ def api_rapport():
 
     return jsonify({"ok": True, "message": "Rapport enregistré"})
 
+
 # =========================
 # LOGOUT
 # =========================
@@ -476,6 +567,7 @@ def api_rapport():
 def logout():
     session.clear()
     return redirect(url_for('index'))
+
 
 # =========================
 # ADMINISTRATION
@@ -488,6 +580,7 @@ def require_admin(f):
         return f(*args, **kwargs)
     return decorated_function
 
+
 @app.route("/admin/login", methods=["GET", "POST"])
 def admin_login():
     if request.method == "POST":
@@ -496,6 +589,7 @@ def admin_login():
             return redirect(url_for('admin'))
         return render_template("admin_login.html", error="Accès refusé")
     return render_template("admin_login.html")
+
 
 @app.route("/admin")
 @require_admin
@@ -508,22 +602,22 @@ def admin():
         'nb_urgences_en_attente': conn.execute("SELECT COUNT(*) FROM urgences WHERE statut='en_attente'").fetchone()[0],
         'nb_techniciens': conn.execute("SELECT COUNT(*) FROM techniciens").fetchone()[0],
         'nb_techniciens_dispo': conn.execute("SELECT COUNT(*) FROM techniciens WHERE disponible=1").fetchone()[0],
-        # ---- STATS RAPPORTS DIAGNOSTIC ----
         'nb_rapports': conn.execute("SELECT COUNT(*) FROM rapports_diagnostic").fetchone()[0],
         'nb_rapports_resolus': conn.execute("SELECT COUNT(*) FROM rapports_diagnostic WHERE statut='resolu'").fetchone()[0],
         'nb_rapports_tech': conn.execute("SELECT COUNT(*) FROM rapports_diagnostic WHERE statut='non_resolu_technicien'").fetchone()[0]
     }
     
     utilisateurs = conn.execute("SELECT * FROM utilisateurs ORDER BY date_inscription DESC").fetchall()
+    
     urgences = conn.execute('''
-        SELECT u.*, t.nom as technicien_nom 
-        FROM urgences u 
-        LEFT JOIN techniciens t ON u.technicien_id = t.id 
+        SELECT u.*, t.nom as technicien_nom
+        FROM urgences u
+        LEFT JOIN techniciens t ON u.technicien_id = t.id
         ORDER BY date_signalement DESC
     ''').fetchall()
+    
     techniciens = conn.execute("SELECT * FROM techniciens").fetchall()
     
-    # ---- RAPPORTS DIAGNOSTIC ----
     rapports_diagnostic = conn.execute('''
         SELECT r.*, u.nom as utilisateur_nom, u.email as utilisateur_email
         FROM rapports_diagnostic r
@@ -532,10 +626,16 @@ def admin():
     ''').fetchall()
     
     conn.close()
-    
-    return render_template("admin.html", stats=stats, utilisateurs=utilisateurs,
-                         urgences=urgences, techniciens=techniciens,
-                         rapports_diagnostic=rapports_diagnostic)
+
+    return render_template(
+        "admin.html",
+        stats=stats,
+        utilisateurs=utilisateurs,
+        urgences=urgences,
+        techniciens=techniciens,
+        rapports_diagnostic=rapports_diagnostic
+    )
+
 
 # =========================
 # GESTION ADMIN - UTILISATEURS
@@ -546,12 +646,11 @@ def ajouter_utilisateur():
     nom = request.form.get("nom")
     email = request.form.get("email")
     telephone = request.form.get("telephone")
-    adresse = request.form.get("adresse")
     
     conn = get_db()
     try:
         conn.execute('''
-            INSERT INTO utilisateurs (nom, email, telephone, password) 
+            INSERT INTO utilisateurs (nom, email, telephone, password)
             VALUES (?, ?, ?, ?)
         ''', (nom, email, telephone, hashlib.sha256("temp123".encode()).hexdigest()))
         conn.commit()
@@ -562,6 +661,7 @@ def ajouter_utilisateur():
     
     return redirect(url_for('admin'))
 
+
 @app.route("/admin/utilisateur/supprimer/<int:id>")
 @require_admin
 def supprimer_utilisateur(id):
@@ -570,6 +670,7 @@ def supprimer_utilisateur(id):
     conn.commit()
     conn.close()
     return redirect(url_for('admin'))
+
 
 # =========================
 # GESTION ADMIN - URGENCES
@@ -584,13 +685,14 @@ def ajouter_urgence():
     
     conn = get_db()
     conn.execute('''
-        INSERT INTO urgences (type_probleme, description, adresse, telephone_contact) 
+        INSERT INTO urgences (type_probleme, description, adresse, telephone_contact)
         VALUES (?, ?, ?, ?)
     ''', (type_probleme, description, adresse, telephone_contact))
     conn.commit()
     conn.close()
     
     return redirect(url_for('admin'))
+
 
 @app.route("/admin/urgence/statut/<int:id>", methods=["POST"])
 @require_admin
@@ -607,6 +709,7 @@ def changer_statut_urgence(id):
     
     return redirect(url_for('admin'))
 
+
 @app.route("/admin/urgence/supprimer/<int:id>")
 @require_admin
 def supprimer_urgence(id):
@@ -615,6 +718,7 @@ def supprimer_urgence(id):
     conn.commit()
     conn.close()
     return redirect(url_for('admin'))
+
 
 # =========================
 # GESTION ADMIN - TECHNICIENS
@@ -629,13 +733,14 @@ def ajouter_technicien():
     
     conn = get_db()
     conn.execute('''
-        INSERT INTO techniciens (nom, telephone, specialite, zone) 
+        INSERT INTO techniciens (nom, telephone, specialite, zone)
         VALUES (?, ?, ?, ?)
     ''', (nom, telephone, specialite, zone))
     conn.commit()
     conn.close()
     
     return redirect(url_for('admin'))
+
 
 @app.route("/admin/technicien/modifier/<int:id>", methods=["POST"])
 @require_admin
@@ -648,13 +753,14 @@ def modifier_technicien(id):
     
     conn = get_db()
     conn.execute('''
-        UPDATE techniciens SET nom = ?, telephone = ?, specialite = ?, zone = ?, disponible = ? 
+        UPDATE techniciens SET nom = ?, telephone = ?, specialite = ?, zone = ?, disponible = ?
         WHERE id = ?
     ''', (nom, telephone, specialite, zone, disponible, id))
     conn.commit()
     conn.close()
     
     return redirect(url_for('admin'))
+
 
 @app.route("/admin/technicien/supprimer/<int:id>")
 @require_admin
@@ -664,6 +770,7 @@ def supprimer_technicien(id):
     conn.commit()
     conn.close()
     return redirect(url_for('admin'))
+
 
 if __name__ == "__main__":
     app.run(debug=True)

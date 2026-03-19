@@ -2,19 +2,153 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
     <title>HwexiAyi</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+    /* ===== RESET & BASE MOBILE ===== */
+    * {
+        box-sizing: border-box;
+        -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+        margin: 0;
+        padding: 0;
+        font-size: 16px;
+        overflow-x: hidden;
+        max-width: 100vw;
+    }
+
+    /* ===== TEXTES ADAPTATIFS ===== */
+    h1 { font-size: clamp(18px, 5vw, 32px); }
+    h2 { font-size: clamp(16px, 4vw, 26px); }
+    h3 { font-size: clamp(14px, 3.5vw, 22px); }
+    p, li, td, th, label, input, select, button {
+        font-size: clamp(13px, 3.5vw, 16px);
+    }
+
+    /* ===== IMAGES ===== */
+    img, svg {
+        max-width: 100%;
+        height: auto;
+    }
+
+    /* ===== TABLEAUX ===== */
+    table {
+        width: 100%;
+        overflow-x: auto;
+        display: block;
+    }
+
+    /* ===== BOUTONS ===== */
+    button, a.btn {
+        min-height: 44px;
+        min-width: 44px;
+    }
+
+    /* ===== INPUTS ===== */
+    input, select, textarea {
+        width: 100%;
+        font-size: 16px !important;
+    }
+
+    /* ===== GRILLES ===== */
+    @media (max-width: 600px) {
+        .row, .grid, .stats-grid, .content-grid {
+            grid-template-columns: 1fr !important;
+        }
+
+        .container, main, .card-input {
+            padding: 12px !important;
+        }
+
+        nav {
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 10px 12px !important;
+        }
+
+        nav .nav-links {
+            flex-wrap: wrap;
+            gap: 8px;
+            font-size: 13px;
+        }
+
+        table th, table td {
+            padding: 8px 6px !important;
+            font-size: 12px !important;
+        }
+
+        .btn-calc {
+            padding: 14px 24px !important;
+            font-size: 16px !important;
+        }
+
+        .prob-card {
+            padding: 14px !important;
+        }
+
+        .step-card {
+            padding: 16px !important;
+        }
+
+        .diag-hdr {
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .adm-stats {
+            grid-template-columns: 1fr 1fr !important;
+        }
+
+        .form-compact {
+            flex-direction: column !important;
+        }
+
+        .res-btns {
+            flex-direction: column !important;
+        }
+
+        .footer-contacts {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .name-row {
+            grid-template-columns: 1fr !important;
+        }
+
+        .phone-container {
+            flex-direction: column !important;
+        }
+
+        .sidebar {
+            width: 100% !important;
+            position: relative !important;
+            height: auto !important;
+        }
+
+        .main-content {
+            margin-left: 0 !important;
+        }
+    }
+
+    @media (max-width: 400px) {
+        h1 { font-size: 16px; }
+        .prob-name { font-size: 13px !important; }
+        .btn-main { font-size: 13px !important; padding: 13px !important; }
+    }
+    </style>
 </head>
 <body>
-
     <header>
         <h1>HwexiAyi</h1>
-        <p>La connaissance de la lumière</p>
+        <p>Quand l'énergie devient claire</p>
     </header>
-
     <main>
         {% block content %}{% endblock %}
     </main>
-
 </body>
 </html>

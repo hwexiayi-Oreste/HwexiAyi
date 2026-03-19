@@ -6,41 +6,75 @@
     <title>HwexiAyi - Inscription</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <style>
-        body { background-color: #000; color: #fff; font-family: Arial, sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
-        .register-container { background: #1a1a1a; padding: 30px; border-radius: 12px; width: 100%; max-width: 400px; border: 1px solid #333; }
+        * { box-sizing: border-box; }
+        body { background-color: #000; color: #fff; font-family: Arial, sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 20px; }
+        .register-container { background: #1a1a1a; padding: 30px; border-radius: 12px; width: 100%; max-width: 420px; border: 1px solid #333; }
         h2 { color: #f9c400; text-align: center; margin-bottom: 20px; }
         .form-group { margin-bottom: 15px; position: relative; }
-        label { display: block; margin-bottom: 5px; color: #ccc; }
-        input { width: 100%; padding: 12px; border-radius: 6px; border: none; background: #333; color: #fff; box-sizing: border-box; }
+        label { display: block; margin-bottom: 5px; color: #ccc; font-size: 14px; }
+        input[type="text"], input[type="email"], input[type="password"] { width: 100%; padding: 12px; border-radius: 6px; border: 1px solid #444; background: #333; color: #fff; font-size: 14px; }
+        input:focus { outline: none; border-color: #f9c400; }
         .password-toggle { position: absolute; right: 10px; top: 38px; cursor: pointer; color: #f9c400; }
-        .btn-register { width: 100%; padding: 12px; border: none; border-radius: 6px; background: #2ecc71; color: #fff; font-weight: bold; font-size: 16px; cursor: pointer; margin-top: 10px; }
+        .btn-register { width: 100%; padding: 12px; border: none; border-radius: 6px; background: #2ecc71; color: #fff; font-weight: bold; font-size: 16px; cursor: pointer; margin-top: 10px; transition: background .2s; }
         .btn-register:hover { background: #27ae60; }
+        .btn-register:disabled { background: #555; cursor: not-allowed; }
         .login-link { text-align: center; margin-top: 15px; font-size: 14px; }
         .login-link a { color: #3498db; text-decoration: none; }
-        .error-message { color: #e74c3c; font-size: 13px; margin-top: 5px; display: none; }
+        .error-message { color: #e74c3c; font-size: 12px; margin-top: 5px; display: none; }
+        .error-server { background: rgba(231,76,60,.15); border: 1px solid #e74c3c; color: #ff8a80; padding: 10px; border-radius: 6px; font-size: 13px; margin-bottom: 15px; text-align: center; }
+
+        /* ===== POLITIQUE ===== */
+        .politique-wrap { margin: 16px 0; }
+        .politique-check { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; }
+        .politique-check input[type="checkbox"] { width: 18px; height: 18px; margin-top: 2px; accent-color: #2ecc71; flex-shrink: 0; cursor: pointer; }
+        .politique-check span { font-size: 13px; color: #ccc; line-height: 1.5; }
+        .politique-check span a { color: #f9c400; text-decoration: underline; cursor: pointer; }
+        .politique-err { color: #e74c3c; font-size: 12px; margin-top: 6px; display: none; }
+
+        /* ===== MODAL POLITIQUE ===== */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,.85); z-index: 1000; justify-content: center; align-items: center; padding: 20px; }
+        .modal-overlay.active { display: flex; }
+        .modal-box { background: #1a1a1a; border: 1px solid #333; border-radius: 14px; max-width: 560px; width: 100%; max-height: 80vh; display: flex; flex-direction: column; }
+        .modal-hdr { padding: 20px 24px 16px; border-bottom: 1px solid #2a2a2a; display: flex; justify-content: space-between; align-items: center; }
+        .modal-hdr h3 { color: #f9c400; font-size: 16px; margin: 0; }
+        .modal-close { background: none; border: none; color: #888; font-size: 22px; cursor: pointer; padding: 0; line-height: 1; }
+        .modal-close:hover { color: #fff; }
+        .modal-body { padding: 20px 24px; overflow-y: auto; flex: 1; }
+        .modal-body h4 { color: #f9c400; font-size: 14px; margin: 18px 0 8px; }
+        .modal-body h4:first-child { margin-top: 0; }
+        .modal-body p, .modal-body li { font-size: 13px; color: #ccc; line-height: 1.7; margin-bottom: 8px; }
+        .modal-body ul { padding-left: 18px; }
+        .modal-body .highlight { background: rgba(245,196,24,.08); border-left: 3px solid #f9c400; padding: 10px 14px; border-radius: 4px; margin: 10px 0; }
+        .modal-ftr { padding: 16px 24px; border-top: 1px solid #2a2a2a; display: flex; gap: 10px; }
+        .btn-accept { flex: 1; padding: 11px; background: #2ecc71; color: #fff; border: none; border-radius: 8px; font-weight: bold; font-size: 14px; cursor: pointer; }
+        .btn-accept:hover { background: #27ae60; }
+        .btn-decline { flex: 1; padding: 11px; background: #333; color: #ccc; border: 1px solid #444; border-radius: 8px; font-size: 14px; cursor: pointer; }
+        .btn-decline:hover { background: #444; }
     </style>
 </head>
 <body>
 
 <div class="register-container">
-    <h2>Créer un compte</h2>
+    <h2>⚡ Créer un compte</h2>
+
+    {% if error %}
+    <div class="error-server">⚠ {{ error }}</div>
+    {% endif %}
+
     <form id="registerForm" action="/register" method="POST" onsubmit="return validateForm()">
         <div class="form-group">
             <label for="username">Nom d'utilisateur</label>
             <input type="text" id="username" name="username" required placeholder="Ex: Wilfried">
         </div>
-
         <div class="form-group">
             <label for="email">Email</label>
             <input type="email" id="email" name="email" required placeholder="votre@email.com">
         </div>
-
         <div class="form-group">
             <label for="password">Mot de passe</label>
             <input type="password" id="password" name="password" required placeholder="••••••••">
             <i class="fas fa-eye password-toggle" onclick="togglePassword('password')"></i>
         </div>
-
         <div class="form-group">
             <label for="confirm_password">Confirmer le mot de passe</label>
             <input type="password" id="confirm_password" name="confirm_password" required placeholder="••••••••">
@@ -48,11 +82,75 @@
             <div id="passwordError" class="error-message">Les mots de passe ne correspondent pas.</div>
         </div>
 
-        <button type="submit" class="btn-register">S'inscrire</button>
+        <!-- CASE POLITIQUE -->
+        <div class="politique-wrap">
+            <label class="politique-check">
+                <input type="checkbox" id="acceptPolitique" name="acceptPolitique">
+                <span>J'ai lu et j'accepte la
+                    <a onclick="ouvrirPolitique(event)">Politique d'utilisation</a>
+                    de HwexiAyi *
+                </span>
+            </label>
+            <div id="politiqueErr" class="politique-err">⚠ Vous devez accepter la politique d'utilisation pour continuer.</div>
+        </div>
+
+        <button type="submit" class="btn-register" id="btnSubmit">S'inscrire</button>
     </form>
 
     <div class="login-link">
         Déjà un compte ? <a href="/login">Se connecter</a>
+    </div>
+</div>
+
+<!-- MODAL POLITIQUE D'UTILISATION -->
+<div class="modal-overlay" id="modalPolitique">
+    <div class="modal-box">
+        <div class="modal-hdr">
+            <h3>📋 Politique d'utilisation — HwexiAyi</h3>
+            <button class="modal-close" onclick="fermerPolitique()">×</button>
+        </div>
+        <div class="modal-body">
+
+            <div class="highlight">
+                HwexiAyi est une plateforme béninoise de diagnostic électrique intelligent. En utilisant nos services, vous acceptez les conditions ci-dessous.
+            </div>
+
+            <h4>1. Objet du service</h4>
+            <p>HwexiAyi fournit un outil de diagnostic électrique guidé à titre informatif. Les résultats sont des orientations et ne remplacent pas l'intervention d'un électricien professionnel certifié.</p>
+
+            <h4>2. Responsabilité de l'utilisateur</h4>
+            <ul>
+                <li>L'utilisateur s'engage à utiliser la plateforme de bonne foi.</li>
+                <li>Toute intervention électrique doit être réalisée par un professionnel certifié conformément aux normes ANRE Bénin.</li>
+                <li>HwexiAyi décline toute responsabilité en cas d'accident résultant d'une mauvaise interprétation des recommandations.</li>
+            </ul>
+
+            <h4>3. Données personnelles</h4>
+            <ul>
+                <li>Vos données (nom, email, diagnostics) sont collectées uniquement pour améliorer le service.</li>
+                <li>Vos données ne sont jamais vendues à des tiers.</li>
+                <li>Vous pouvez demander la suppression de votre compte à tout moment en nous contactant.</li>
+            </ul>
+
+            <h4>4. Utilisation du compte</h4>
+            <ul>
+                <li>Un compte par personne. Les faux comptes sont interdits.</li>
+                <li>Vous êtes responsable de la confidentialité de votre mot de passe.</li>
+                <li>HwexiAyi se réserve le droit de suspendre tout compte abusif.</li>
+            </ul>
+
+            <h4>5. Propriété intellectuelle</h4>
+            <p>Tous les contenus de HwexiAyi (textes, illustrations, algorithmes de diagnostic) sont la propriété exclusive de HwexiAyi. Toute reproduction sans autorisation est interdite.</p>
+
+            <h4>6. Contact</h4>
+            <p>Pour toute question : <strong>hwexiayi@gmail.com</strong> | WhatsApp : <strong>+229 69911648</strong></p>
+
+            <p style="color:#555; font-size:11px; margin-top:20px;">Dernière mise à jour : Mars 2026 — HwexiAyi, Cotonou, Bénin</p>
+        </div>
+        <div class="modal-ftr">
+            <button class="btn-decline" onclick="fermerPolitique()">Fermer</button>
+            <button class="btn-accept" onclick="accepterPolitique()">✅ J'accepte</button>
+        </div>
     </div>
 </div>
 
@@ -73,15 +171,48 @@
         const pass = document.getElementById('password').value;
         const confirm = document.getElementById('confirm_password').value;
         const error = document.getElementById('passwordError');
+        const checkbox = document.getElementById('acceptPolitique');
+        const politiqueErr = document.getElementById('politiqueErr');
 
+        // Vérifier mots de passe
         if (pass !== confirm) {
             error.style.display = 'block';
             return false;
         }
         error.style.display = 'none';
+
+        // Vérifier politique acceptée
+        if (!checkbox.checked) {
+            politiqueErr.style.display = 'block';
+            checkbox.focus();
+            return false;
+        }
+        politiqueErr.style.display = 'none';
+
         return true;
     }
-</script>
 
+    function ouvrirPolitique(e) {
+        e.preventDefault();
+        document.getElementById('modalPolitique').classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function fermerPolitique() {
+        document.getElementById('modalPolitique').classList.remove('active');
+        document.body.style.overflow = '';
+    }
+
+    function accepterPolitique() {
+        document.getElementById('acceptPolitique').checked = true;
+        document.getElementById('politiqueErr').style.display = 'none';
+        fermerPolitique();
+    }
+
+    // Fermer en cliquant en dehors
+    document.getElementById('modalPolitique').addEventListener('click', function(e) {
+        if (e.target === this) fermerPolitique();
+    });
+</script>
 </body>
 </html>
